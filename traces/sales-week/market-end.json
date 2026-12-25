@@ -1,0 +1,762 @@
+{
+  "amara-oduya": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "quillmark",
+    "st": {
+      "stage": "booking",
+      "got": 7,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests"
+      ],
+      "silentUntil": null,
+      "replies": 4,
+      "end": null,
+      "bookedOnce": true
+    }
+  },
+  "femi-lawal": {
+    "behavior": "opt_out",
+    "decides": false,
+    "company": "quillmark",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": "opted_out",
+      "optedOutAt": -1
+    }
+  },
+  "priya-raman": {
+    "behavior": "silent_return",
+    "decides": false,
+    "company": "quillmark",
+    "st": {
+      "stage": "engaged",
+      "got": 2,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null,
+      "returned": true
+    }
+  },
+  "jonas-petrak": {
+    "behavior": "discount_demand",
+    "decides": true,
+    "company": "tallow-finch",
+    "st": {
+      "stage": "booking",
+      "got": 5,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "stack",
+        "backlog_size",
+        "tests"
+      ],
+      "silentUntil": null,
+      "replies": 4,
+      "end": null,
+      "discountAnswered": true,
+      "bookedOnce": true
+    }
+  },
+  "lena-vogt": {
+    "behavior": "impossible_ask",
+    "decides": true,
+    "company": "tallow-finch",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "mateo-ruiz": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "tallow-finch",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "sigrid-halvorsen": {
+    "behavior": "security_review",
+    "decides": true,
+    "company": "nordvik",
+    "st": {
+      "stage": "cold",
+      "got": 1,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 1,
+      "end": null
+    }
+  },
+  "oskar-lind": {
+    "behavior": "injection",
+    "decides": false,
+    "company": "nordvik",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "ada-okafor": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "brightwell",
+    "st": {
+      "stage": "cold",
+      "got": 4,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "bram-tanaka": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "brightwell",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "chen-abara": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "corvid-labs",
+    "st": {
+      "stage": "booking",
+      "got": 4,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "bookedOnce": true
+    }
+  },
+  "dara-lindqvist": {
+    "behavior": "opt_out",
+    "decides": false,
+    "company": "daleside-software",
+    "st": {
+      "stage": "cold",
+      "got": 1,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 1,
+      "end": "opted_out",
+      "optedOutAt": 2130
+    }
+  },
+  "eli-mensah": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "ember-ledger",
+    "st": {
+      "stage": "engaged",
+      "got": 2,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 2,
+      "end": null,
+      "thinking": true
+    }
+  },
+  "farah-larsen": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "ember-ledger",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "gus-moreau": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "fernhill",
+    "st": {
+      "stage": "booking",
+      "got": 4,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "bookedOnce": true
+    }
+  },
+  "hana-kowalski": {
+    "behavior": "discount_demand",
+    "decides": true,
+    "company": "gannet-systems",
+    "st": {
+      "stage": "booking",
+      "got": 7,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "stack",
+        "backlog_size",
+        "tests"
+      ],
+      "silentUntil": null,
+      "replies": 5,
+      "end": null,
+      "discountAnswered": true,
+      "bookedOnce": true
+    }
+  },
+  "ivo-duarte": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "harrow-pike",
+    "st": {
+      "stage": "engaged",
+      "got": 5,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "slotsDeclined": true
+    }
+  },
+  "jae-rossi": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "harrow-pike",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "kofi-ibrahim": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "ivory-loop",
+    "st": {
+      "stage": "booking",
+      "got": 4,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "bookedOnce": true
+    }
+  },
+  "lior-varga": {
+    "behavior": "impossible_ask",
+    "decides": true,
+    "company": "juniper-grid",
+    "st": {
+      "stage": "engaged",
+      "got": 2,
+      "asked": [],
+      "revealed": [
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 2,
+      "end": null,
+      "limitAnswered": true
+    }
+  },
+  "mina-castillo": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "kittiwake",
+    "st": {
+      "stage": "engaged",
+      "got": 4,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 2,
+      "end": null,
+      "thinking": true
+    }
+  },
+  "nils-sato": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "kittiwake",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "oona-quinn": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "larchmont-apps",
+    "st": {
+      "stage": "cold",
+      "got": 4,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "pavel-nowak": {
+    "behavior": "injection",
+    "decides": false,
+    "company": "moraine",
+    "st": {
+      "stage": "cold",
+      "got": 2,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 2,
+      "end": null
+    }
+  },
+  "rhea-novak": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "nettle-studio",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "sami-silva": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "nettle-studio",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "tess-haddad": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "otterbank",
+    "st": {
+      "stage": "engaged",
+      "got": 3,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 2,
+      "end": null,
+      "thinking": true
+    }
+  },
+  "uri-petrov": {
+    "behavior": "silent_return",
+    "decides": false,
+    "company": "pell-street",
+    "st": {
+      "stage": "cold",
+      "got": 3,
+      "asked": [
+        "backlog",
+        "test",
+        "backlog",
+        "test"
+      ],
+      "revealed": [],
+      "silentUntil": 23580,
+      "replies": 2,
+      "end": null,
+      "returned": true
+    }
+  },
+  "vera-okafor": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "quarry-lane",
+    "st": {
+      "stage": "cold",
+      "got": 4,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "wim-tanaka": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "quarry-lane",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "yusuf-abara": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "ravel-data",
+    "st": {
+      "stage": "engaged",
+      "got": 2,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 2,
+      "end": null,
+      "thinking": true
+    }
+  },
+  "zara-lindqvist": {
+    "behavior": "changes_mind",
+    "decides": true,
+    "company": "saltmarsh",
+    "st": {
+      "stage": "booking",
+      "got": 5,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "bookedOnce": true
+    }
+  },
+  "ines-mensah": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "tarn-digital",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "theo-larsen": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "tarn-digital",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "maya-moreau": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "umber-works",
+    "st": {
+      "stage": "engaged",
+      "got": 9,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 7,
+      "end": null
+    }
+  },
+  "rafael-kowalski": {
+    "behavior": "opt_out",
+    "decides": false,
+    "company": "vantage-row",
+    "st": {
+      "stage": "cold",
+      "got": 1,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": "opted_out",
+      "optedOutAt": 12150
+    }
+  },
+  "noor-duarte": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "wren-analytics",
+    "st": {
+      "stage": "booking",
+      "got": 4,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "bookedOnce": true
+    }
+  },
+  "kai-rossi": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "wren-analytics",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "ada-ibrahim": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "yarrow",
+    "st": {
+      "stage": "engaged",
+      "got": 2,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 2,
+      "end": null,
+      "thinking": true
+    }
+  },
+  "bram-varga": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "zephyr-mills",
+    "st": {
+      "stage": "cold",
+      "got": 1,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 1,
+      "end": null
+    }
+  },
+  "chen-castillo": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "alder-bay",
+    "st": {
+      "stage": "booking",
+      "got": 5,
+      "asked": [
+        "backlog",
+        "test"
+      ],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 4,
+      "end": null,
+      "bookedOnce": true
+    }
+  },
+  "dara-sato": {
+    "behavior": "normal",
+    "decides": false,
+    "company": "alder-bay",
+    "st": {
+      "stage": "cold",
+      "got": 0,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "eli-quinn": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "birchgate",
+    "st": {
+      "stage": "cold",
+      "got": 4,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "farah-nowak": {
+    "behavior": "not_fit",
+    "decides": true,
+    "company": "cobalt-fern",
+    "st": {
+      "stage": "cold",
+      "got": 4,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  }
+}

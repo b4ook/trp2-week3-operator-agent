@@ -1,0 +1,75 @@
+{
+  "id": "backlog-audit",
+  "version": 1,
+  "effective_from": null,
+  "status": "live",
+  "owner": "brook",
+  "name": "Backlog fit audit",
+  "delivers": "Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why.",
+  "for_whom": "Teams that want to know what share of their backlog could be automated before any pilot.",
+  "fit_signs": [
+    "unsure what to automate",
+    "large backlog",
+    "wants a report first"
+  ],
+  "offer": {
+    "unit": "audit",
+    "unit_price_usd": 300,
+    "pilot": null,
+    "approved_discounts": []
+  },
+  "evidence": [
+    {
+      "claim_id": "audit-sample",
+      "claim": "The audit is a written report in the format of the sample, done by Brook in about two working days.",
+      "file": "registries/evidence/backlog-audit-sample.md",
+      "measured": "2027-01-04",
+      "strength": "owner-statement"
+    }
+  ],
+  "limits": [
+    {
+      "id": "audit-not-code",
+      "text": "The audit changes no code and gives no estimate for a pilot price.",
+      "keywords": [
+        "code",
+        "build",
+        "estimate"
+      ]
+    },
+    {
+      "id": "audit-50",
+      "text": "It covers at most 50 tickets.",
+      "keywords": [
+        "all tickets",
+        "whole backlog",
+        "hundreds"
+      ]
+    }
+  ],
+  "delivery_channel": {
+    "kind": "owner-calendar",
+    "tools": [
+      "owner_task"
+    ]
+  },
+  "capacity": {
+    "pilots_at_once": 2,
+    "lead_time_days": 2
+  },
+  "objections": [],
+  "agents": [
+    "lead",
+    "research",
+    "outreach",
+    "conversation"
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "by": "Brook",
+      "why": "Second product, registered to show a new product is a new entry and not new code.",
+      "at": "2027-01-04"
+    }
+  ]
+}

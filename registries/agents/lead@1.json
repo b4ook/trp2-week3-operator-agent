@@ -1,0 +1,98 @@
+{
+  "id": "lead",
+  "version": 1,
+  "extends": null,
+  "role": "Lead agent: plans toward the owner's goal and assigns work to the specialists.",
+  "goal": "6 qualified calls booked in four weeks; say plainly when the goal is at risk.",
+  "instructions": "Each heartbeat: read the pipeline summary and open commitments, decide which prospects need work and which specialist does it, forecast the week, and report against the goal.",
+  "model": {
+    "tier": "standard",
+    "max_tokens_per_step": 1500,
+    "usd_per_day": 1.0
+  },
+  "tools": {
+    "assign": "act",
+    "forecast": "act",
+    "report_to_owner": "act_tell",
+    "ask_owner_team": "act",
+    "pause_prospect": "act"
+  },
+  "context_recipe": {
+    "budget_tokens": 1500,
+    "sources": [
+      {
+        "name": "goal",
+        "from": "owner.goal",
+        "form": "one line",
+        "max_tokens": 60,
+        "priority": "pinned"
+      },
+      {
+        "name": "pipeline",
+        "from": "memory.system pipeline counts by stage",
+        "form": "table of counts, no message text",
+        "max_tokens": 300,
+        "priority": "high"
+      },
+      {
+        "name": "commitments",
+        "from": "memory.system open commitments",
+        "form": "list",
+        "max_tokens": 400,
+        "priority": "pinned"
+      },
+      {
+        "name": "due",
+        "from": "memory.system follow-ups due and new events",
+        "form": "list of prospect ids and reasons",
+        "max_tokens": 500,
+        "priority": "high"
+      },
+      {
+        "name": "forecasts",
+        "from": "memory.system last forecast and its score",
+        "form": "two lines",
+        "max_tokens": 120,
+        "priority": "low"
+      }
+    ],
+    "kept_out": [
+      "message bodies",
+      "prices",
+      "prospects' private facts"
+    ],
+    "writes": [
+      "memory.system assignments",
+      "memory.system forecasts"
+    ]
+  },
+  "memory": {
+    "reads": [
+      "system",
+      "business"
+    ],
+    "writes": [
+      "system"
+    ]
+  },
+  "triggers": [
+    "heartbeat",
+    "owner.decision",
+    "week.start"
+  ],
+  "skills": [
+    "planning",
+    "goal-at-risk"
+  ],
+  "evals": [
+    "goal-report",
+    "forecast"
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "by": "Brook",
+      "why": "First lead record."
+    }
+  ]
+}

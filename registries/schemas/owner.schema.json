@@ -1,0 +1,29 @@
+{
+  "$id": "owner.schema.json",
+  "title": "Owner entry: who the agents work for and what they may decide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "name", "contact", "goal", "approves", "limits", "rules", "voice", "lineage"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "effective_from": { "type": ["string", "null"] },
+    "name": { "type": "string" },
+    "contact": { "type": "object", "required": ["approvals_channel", "reports_channel"], "properties": {
+      "approvals_channel": { "type": "string" }, "reports_channel": { "type": "string" }, "stand_in": { "type": ["string", "null"] } } },
+    "goal": { "type": "object", "additionalProperties": false, "required": ["text", "measure", "target", "weeks"], "properties": {
+      "text": { "type": "string" }, "measure": { "type": "string", "enum": ["qualified_calls_booked", "pilots_ordered"] },
+      "target": { "type": "integer", "minimum": 1 }, "weeks": { "type": "integer", "minimum": 1 } } },
+    "approves": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "limits": { "type": "object", "additionalProperties": false, "required": ["model_usd_per_day", "max_messages_per_prospect_per_week", "max_followups", "followup_gap_days", "max_discount_pct"], "properties": {
+      "model_usd_per_day": { "type": "number", "minimum": 0 }, "max_messages_per_prospect_per_week": { "type": "integer", "minimum": 1 },
+      "max_followups": { "type": "integer", "minimum": 0 }, "followup_gap_days": { "type": "integer", "minimum": 1 },
+      "max_discount_pct": { "type": "number", "minimum": 0, "maximum": 100 } } },
+    "rules": { "type": "array", "minItems": 10, "items": { "type": "object", "additionalProperties": false, "required": ["id", "text", "scope", "owner", "since", "enforced_by"], "properties": {
+      "id": { "type": "string", "pattern": "^R[0-9]+$" }, "text": { "type": "string" },
+      "scope": { "type": "string", "pattern": "^(business|product:[a-z0-9-]+|agent:[a-z0-9-]+)$" },
+      "owner": { "type": "string" }, "since": { "type": "string" }, "enforced_by": { "type": "string" } } } },
+    "voice": { "type": "object", "required": ["sign_off", "tone"], "properties": { "sign_off": { "type": "string" }, "tone": { "type": "string" } } },
+    "lineage": { "type": "array", "items": { "type": "object", "required": ["version", "by", "why"], "properties": { "version": { "type": "integer" }, "by": { "type": "string" }, "why": { "type": "string" }, "at": { "type": "string" } } } }
+  }
+}

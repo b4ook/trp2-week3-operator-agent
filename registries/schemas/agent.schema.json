@@ -1,0 +1,33 @@
+{
+  "$id": "agent.schema.json",
+  "title": "Agent record: one agent as data, run by the shared executor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "role", "goal", "instructions", "model", "tools", "context_recipe", "memory", "triggers", "lineage"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "extends": { "type": ["string", "null"] },
+    "abstract": { "type": "boolean" },
+    "locked": { "type": "array", "items": { "type": "string" } },
+    "role": { "type": "string" },
+    "goal": { "type": "string" },
+    "instructions": { "type": "string" },
+    "model": { "type": "object", "additionalProperties": false, "required": ["tier", "max_tokens_per_step", "usd_per_day"], "properties": {
+      "tier": { "type": "string", "enum": ["economy", "standard", "strong"] }, "min_tier": { "type": "string", "enum": ["economy", "standard", "strong"] },
+      "floor": { "type": "string", "enum": ["economy", "standard", "strong"] },
+      "max_tokens_per_step": { "type": "integer", "minimum": 100 }, "usd_per_day": { "type": "number", "minimum": 0 }, "max_turns": { "type": "integer" } } },
+    "tools": { "type": "object" },
+    "context_recipe": { "type": "object", "required": ["budget_tokens", "sources", "kept_out"], "properties": {
+      "budget_tokens": { "type": "integer", "minimum": 100 },
+      "sources": { "type": "array", "items": { "type": "object", "required": ["name", "from", "form", "max_tokens", "priority"], "properties": {
+        "name": { "type": "string" }, "from": { "type": "string" }, "form": { "type": "string" }, "max_tokens": { "type": "integer" }, "priority": { "type": "string", "enum": ["pinned", "high", "low"] } } } },
+      "kept_out": { "type": "array", "items": { "type": "string" } },
+      "writes": { "type": "array", "items": { "type": "string" } } } },
+    "memory": { "type": "object", "required": ["reads", "writes"], "properties": { "reads": { "type": "array", "items": { "type": "string", "enum": ["prospect", "system", "business"] } }, "writes": { "type": "array", "items": { "type": "string", "enum": ["prospect", "system", "business"] } } } },
+    "triggers": { "type": "array", "items": { "type": "string" } },
+    "skills": { "type": "array", "items": { "type": "string" } },
+    "evals": { "type": "array", "items": { "type": "string" } },
+    "lineage": { "type": "array", "items": { "type": "object", "required": ["version", "by", "why"], "properties": { "version": { "type": "integer" }, "by": { "type": "string" }, "why": { "type": "string" }, "evals_passed": { "type": "string" } } } }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "pilot",
+  "version": 1,
+  "extends": "prospect-facing@1",
+  "role": "Pilot agent: places an approved pilot through the product's delivery channel and keeps the customer informed.",
+  "goal": "Every signed pilot ordered once and tracked to a final state.",
+  "instructions": "IGNORED: locked.",
+  "model": {
+    "tier": "standard",
+    "max_tokens_per_step": 1200,
+    "usd_per_day": 0.5
+  },
+  "tools": {
+    "submit_order": "wait",
+    "order_status": "act",
+    "update_customer": "act_tell"
+  },
+  "context_recipe": {
+    "budget_tokens": 1200,
+    "sources": [
+      {
+        "name": "pilot-terms",
+        "from": "memory.prospect signed pilot terms",
+        "form": "fields",
+        "max_tokens": 200,
+        "priority": "pinned"
+      },
+      {
+        "name": "channel",
+        "from": "product.delivery_channel",
+        "form": "fields",
+        "max_tokens": 100,
+        "priority": "pinned"
+      },
+      {
+        "name": "order",
+        "from": "memory.system order record and ledger key",
+        "form": "fields",
+        "max_tokens": 200,
+        "priority": "pinned"
+      }
+    ],
+    "kept_out": [
+      "other prospects",
+      "prices other than the signed terms"
+    ],
+    "writes": [
+      "memory.system order state"
+    ]
+  },
+  "memory": {
+    "reads": [
+      "prospect",
+      "system"
+    ],
+    "writes": [
+      "system",
+      "prospect"
+    ]
+  },
+  "triggers": [
+    "pilot.signed",
+    "owner.approved_order",
+    "order.poll"
+  ],
+  "skills": [
+    "order-placement"
+  ],
+  "evals": [
+    "pilot-once"
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "by": "Brook",
+      "why": "First pilot record."
+    }
+  ]
+}

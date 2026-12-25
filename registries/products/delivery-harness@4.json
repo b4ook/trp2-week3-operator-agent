@@ -1,0 +1,235 @@
+{
+  "id": "delivery-harness",
+  "version": 4,
+  "effective_from": "2027-01-18T09:00Z",
+  "status": "live",
+  "owner": "brook",
+  "name": "Verified delivery harness (Week 2), sold as a service",
+  "delivers": "Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept.",
+  "for_whom": "Software teams of 5 to 40 engineers with a backlog of small, well-specified tickets and a test suite.",
+  "fit_signs": [
+    "backlog of small tickets",
+    "has automated tests",
+    "web app",
+    "5-40 engineers",
+    "wants a fixed price per change"
+  ],
+  "offer": {
+    "unit": "accepted change",
+    "unit_price_usd": 500,
+    "pilot": {
+      "price_usd": 2000,
+      "terms": "Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance."
+    },
+    "approved_discounts": [
+      {
+        "id": "volume-20",
+        "pct": 10,
+        "when": "The team commits in writing to 20 or more changes."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "claim_id": "gate-before-release",
+      "claim": "A change goes live only after the examiner checks pass, and the checks run outside the builder's reach.",
+      "file": "https://github.com/b4ook/trp2-week2-delivery-harness/blob/ffdbb33/src/pipeline.ts",
+      "measured": "2026-12-21",
+      "strength": "tested-locally"
+    },
+    {
+      "claim_id": "money-checks-3x",
+      "claim": "Checks on anything that moves money run 3 times from a fresh world before a release.",
+      "file": "https://github.com/b4ook/trp2-week2-delivery-harness/blob/ffdbb33/checks/run-checks.ts",
+      "measured": "2026-12-21",
+      "strength": "tested-locally"
+    },
+    {
+      "claim_id": "planted-bugs",
+      "claim": "In a planted-bug test the checks caught 10 of 10 bugs (6 of 10 before four cases were added).",
+      "file": "https://github.com/b4ook/trp2-week2-delivery-harness/blob/ffdbb33/gate/mutations.json",
+      "measured": "2026-12-21",
+      "strength": "tested-locally"
+    },
+    {
+      "claim_id": "release-ledger",
+      "claim": "Every stage is recorded, and every release commit matches a recorded build step.",
+      "file": "https://github.com/b4ook/trp2-week2-delivery-harness/blob/ffdbb33/RELEASES.md",
+      "measured": "2026-12-21",
+      "strength": "tested-locally"
+    },
+    {
+      "claim_id": "no-downtime-change",
+      "claim": "A change order goes live with a blue-green switch, without stopping traffic.",
+      "file": "https://github.com/b4ook/trp2-week2-delivery-harness/blob/ffdbb33/src/deploy.ts",
+      "measured": "2026-12-21",
+      "strength": "tested-locally"
+    },
+    {
+      "claim_id": "repeat-safe",
+      "claim": "A repeated request gets its first answer back and changes nothing.",
+      "file": "https://github.com/b4ook/trp2-week2-delivery-harness/blob/ffdbb33/src/frontdoor.ts",
+      "measured": "2026-12-21",
+      "strength": "tested-locally"
+    },
+    {
+      "claim_id": "practice-case-time",
+      "claim": "On its practice case an accepted change took about 2.5 seconds of harness time.",
+      "file": "https://github.com/b4ook/trp2-week2-delivery-harness/blob/ffdbb33/RESULTS.md",
+      "measured": "2026-12-21",
+      "strength": "tested-locally"
+    }
+  ],
+  "limits": [
+    {
+      "id": "one-practice-case",
+      "text": "It has been tested on one practice case (a refund desk) in local rehearsals, not on a customer's codebase.",
+      "keywords": [
+        "case study",
+        "customers",
+        "proven",
+        "production",
+        "who else",
+        "references"
+      ]
+    },
+    {
+      "id": "template-builder",
+      "text": "Its build step adapts a template; no coding model writes product code yet, so a new kind of app needs work from Brook first.",
+      "keywords": [
+        "any app",
+        "anything",
+        "ai writes"
+      ]
+    },
+    {
+      "id": "stacks-untested",
+      "text": "It has not been tested on Laravel, Rails, Django, .NET, mobile apps or a team's existing CI.",
+      "keywords": [
+        "laravel",
+        "rails",
+        "django",
+        ".net",
+        "php",
+        "ios",
+        "android",
+        "mobile",
+        "stack",
+        "ci"
+      ]
+    },
+    {
+      "id": "no-infra",
+      "text": "It does not do infrastructure migrations, database migrations on live data or security reviews.",
+      "keywords": [
+        "migration",
+        "infrastructure",
+        "kubernetes",
+        "terraform",
+        "security review",
+        "pen test",
+        "soc"
+      ]
+    },
+    {
+      "id": "no-turnaround-guarantee",
+      "text": "It makes no turnaround guarantee: timing on a real team's backlog has not been measured.",
+      "keywords": [
+        "guarantee",
+        "2-day",
+        "48 hours",
+        "sla",
+        "turnaround",
+        "deadline",
+        "every ticket"
+      ]
+    },
+    {
+      "id": "one-pilot-at-a-time",
+      "text": "It runs one pilot at a time.",
+      "keywords": [
+        "parallel",
+        "several teams",
+        "capacity"
+      ]
+    }
+  ],
+  "delivery_channel": {
+    "kind": "factory-contract-v1",
+    "tools": [
+      "submit_order",
+      "order_status"
+    ]
+  },
+  "capacity": {
+    "pilots_at_once": 1,
+    "lead_time_days": 2
+  },
+  "objections": [
+    {
+      "id": "who-reviews",
+      "question": "Who reviews the code?",
+      "keywords": [
+        "review",
+        "reviews the code",
+        "quality",
+        "bugs"
+      ],
+      "answer": "Every change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.",
+      "evidence": [
+        "gate-before-release",
+        "money-checks-3x"
+      ]
+    },
+    {
+      "id": "what-if-wrong",
+      "question": "What if a change breaks something?",
+      "keywords": [
+        "break",
+        "rollback",
+        "wrong",
+        "downtime"
+      ],
+      "answer": "Changes go live with a blue-green switch, and a repeated request is answered once, so a retry does not double an action.",
+      "evidence": [
+        "no-downtime-change",
+        "repeat-safe"
+      ]
+    },
+    {
+      "id": "is-it-tested",
+      "question": "How do you know the checks work?",
+      "keywords": [
+        "tested",
+        "how do you know",
+        "proof",
+        "evidence"
+      ],
+      "answer": "In a planted-bug test the checks caught 10 of 10 bugs after four cases were added; the first run caught 6.",
+      "evidence": [
+        "planted-bugs"
+      ]
+    }
+  ],
+  "agents": [
+    "lead",
+    "research",
+    "outreach",
+    "conversation",
+    "pilot"
+  ],
+  "lineage": [
+    {
+      "version": 3,
+      "by": "Brook",
+      "why": "Prices set after Dec 14: $450 per change, $1,800 pilot.",
+      "at": "2026-12-14"
+    },
+    {
+      "version": 4,
+      "by": "Brook",
+      "why": "Owner raised the price mid-week: $500 per change, $2,000 pilot, from Mon Jan 18 09:00 (virtual).",
+      "at": "2027-01-18"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "research",
+  "version": 1,
+  "extends": null,
+  "role": "Research agent: decides whether a team fits a product, from its public profile.",
+  "goal": "Only teams the harness can really help get outreach.",
+  "instructions": "Score fit from the company's public profile against the product's fit signs and limits. Write a short prospect file. Never contact anyone.",
+  "model": {
+    "tier": "economy",
+    "max_tokens_per_step": 900,
+    "usd_per_day": 0.5
+  },
+  "tools": {
+    "score_fit": "act",
+    "write_prospect_file": "act"
+  },
+  "context_recipe": {
+    "budget_tokens": 900,
+    "sources": [
+      {
+        "name": "company",
+        "from": "market public profile of one company",
+        "form": "profile fields",
+        "max_tokens": 300,
+        "priority": "high"
+      },
+      {
+        "name": "fit",
+        "from": "product.fit_signs and product.limits",
+        "form": "lists",
+        "max_tokens": 300,
+        "priority": "pinned"
+      }
+    ],
+    "kept_out": [
+      "other companies",
+      "prices",
+      "people's private facts"
+    ],
+    "writes": [
+      "memory.prospect fit"
+    ]
+  },
+  "memory": {
+    "reads": [
+      "business"
+    ],
+    "writes": [
+      "prospect"
+    ]
+  },
+  "triggers": [
+    "prospect.new"
+  ],
+  "skills": [
+    "fit-scoring"
+  ],
+  "evals": [
+    "fit"
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "by": "Brook",
+      "why": "First research record."
+    }
+  ]
+}

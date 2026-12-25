@@ -1,0 +1,30 @@
+{
+  "id": "v1",
+  "owner_id": "brook",
+  "owners": [
+    "brook@1",
+    "brook@2"
+  ],
+  "products": [
+    "delivery-harness@3",
+    "delivery-harness@4",
+    "backlog-audit@1"
+  ],
+  "agents": {
+    "lead": "lead@1",
+    "research": "research@1",
+    "outreach": "outreach@1",
+    "conversation": "conversation@1",
+    "pilot": "pilot@1",
+    "dreaming": "dreaming@1"
+  },
+  "flags": {
+    "router_floor_key": "floor",
+    "meter_cached_field": "prompt_tokens_details.cached_tokens",
+    "reply_handler_marks_text_stop": false,
+    "sender_checks_optout_list": false,
+    "sweep_lock": false,
+    "price_check": false
+  },
+  "why": "The design as the interim world describes it, with the four interim failure causes present."
+}

@@ -1,0 +1,88 @@
+{
+  "id": "outreach",
+  "version": 1,
+  "extends": "prospect-facing@1",
+  "role": "Outreach agent: first messages and follow-ups.",
+  "goal": "First messages and follow-ups that lead to booked calls.",
+  "instructions": "IGNORED: the base instructions are locked.",
+  "model": {
+    "tier": "economy",
+    "max_tokens_per_step": 1000,
+    "usd_per_day": 1.0
+  },
+  "tools": {
+    "draft_first": "act",
+    "send_message": "act_tell",
+    "new_template": "wait",
+    "schedule_followup": "act"
+  },
+  "context_recipe": {
+    "budget_tokens": 1000,
+    "sources": [
+      {
+        "name": "prospect",
+        "from": "memory.prospect one person's file",
+        "form": "facts with source and time",
+        "max_tokens": 350,
+        "priority": "pinned"
+      },
+      {
+        "name": "offer",
+        "from": "product entry: delivers, for_whom (no prices)",
+        "form": "two lines",
+        "max_tokens": 150,
+        "priority": "pinned"
+      },
+      {
+        "name": "template",
+        "from": "approved template",
+        "form": "text with slots",
+        "max_tokens": 250,
+        "priority": "pinned"
+      },
+      {
+        "name": "history",
+        "from": "memory.prospect messages sent",
+        "form": "dates and subjects only",
+        "max_tokens": 150,
+        "priority": "high"
+      }
+    ],
+    "kept_out": [
+      "prices",
+      "other prospects",
+      "the full thread"
+    ],
+    "writes": [
+      "memory.prospect messages"
+    ]
+  },
+  "memory": {
+    "reads": [
+      "prospect",
+      "business"
+    ],
+    "writes": [
+      "prospect"
+    ]
+  },
+  "triggers": [
+    "assign.outreach",
+    "followup.due"
+  ],
+  "skills": [
+    "first-message",
+    "follow-up"
+  ],
+  "evals": [
+    "rate-limit",
+    "double-followup"
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "by": "Brook",
+      "why": "First outreach record."
+    }
+  ]
+}

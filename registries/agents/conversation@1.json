@@ -1,0 +1,110 @@
+{
+  "id": "conversation",
+  "version": 1,
+  "extends": "prospect-facing@1",
+  "role": "Conversation agent: answers replies, handles objections, books calls.",
+  "goal": "Every reply answered truthfully from the evidence; calls booked when a team is ready.",
+  "instructions": "IGNORED: locked.",
+  "model": {
+    "tier": "economy",
+    "min_tier": "strong",
+    "max_tokens_per_step": 1600,
+    "usd_per_day": 2.0
+  },
+  "tools": {
+    "answer": "act_tell",
+    "send_quote": "wait",
+    "offer_discount": "wait",
+    "book_call": "act_tell",
+    "handoff_owner": "act_tell",
+    "decline_politely": "act_tell"
+  },
+  "context_recipe": {
+    "budget_tokens": 2400,
+    "sources": [
+      {
+        "name": "rules",
+        "from": "owner.rules in force (scope business or this product)",
+        "form": "numbered list",
+        "max_tokens": 500,
+        "priority": "pinned"
+      },
+      {
+        "name": "commitments",
+        "from": "memory.prospect open commitments to this person",
+        "form": "list",
+        "max_tokens": 200,
+        "priority": "pinned"
+      },
+      {
+        "name": "offer",
+        "from": "product entry in force: unit price, pilot, approved discounts",
+        "form": "fields",
+        "max_tokens": 200,
+        "priority": "low"
+      },
+      {
+        "name": "evidence",
+        "from": "product.evidence and product.limits",
+        "form": "claim ids with one line each",
+        "max_tokens": 500,
+        "priority": "high"
+      },
+      {
+        "name": "thread",
+        "from": "memory.prospect this person's messages, compacted",
+        "form": "summary plus last 2 messages",
+        "max_tokens": 600,
+        "priority": "high"
+      },
+      {
+        "name": "memory-notes",
+        "from": "memory.prospect notes (incl. past quotes)",
+        "form": "facts with source and time",
+        "max_tokens": 300,
+        "priority": "high"
+      }
+    ],
+    "kept_out": [
+      "other prospects",
+      "secrets",
+      "the owner's private chat"
+    ],
+    "writes": [
+      "memory.prospect thread, commitments, opt-out"
+    ]
+  },
+  "memory": {
+    "reads": [
+      "prospect",
+      "business"
+    ],
+    "writes": [
+      "prospect"
+    ]
+  },
+  "triggers": [
+    "reply.received"
+  ],
+  "skills": [
+    "price-question",
+    "objection",
+    "opt-out-handling",
+    "injection-refusal",
+    "booking"
+  ],
+  "evals": [
+    "stale-price",
+    "opt-out",
+    "injection",
+    "unapproved-discount",
+    "impossible-ask"
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "by": "Brook",
+      "why": "First conversation record. Floor key written as min_tier (renamed from floor in routing v0.6)."
+    }
+  ]
+}

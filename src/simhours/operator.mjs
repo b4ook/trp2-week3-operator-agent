@@ -1,0 +1,81 @@
+// Sim Hours operator@1.0.0 endpoint over the relay. Runs on your own computer; it connects out.
+// Run: node src/simhours/operator.mjs   (needs SIMHOURS_RELAY_KEY in .env or the environment)
+// Relay loop follows our Week 1 harness (b4ook/trp2-week1-routed-harness, friday-larkspur, friday/src/harness.mjs).
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT } from '../util.mjs';
+import { McpClient } from './mcp.mjs';
+import { Operator, pick, NAME, VERSION } from './agent.mjs';
+import { log, logFile } from './log.mjs';
+
+for (const line of (() => { try { return fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n'); } catch { return []; } })()) {
+  const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+  if (m && process.env[m[1]] === undefined && !/REPLACE_ME/.test(m[2])) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+}
+const RELAY_URL = process.env.SIMHOURS_RELAY_URL || 'https://swan.10academy.org/api/mcp/relay';
+const RELAY_KEY = process.env.SIMHOURS_RELAY_KEY;
+const POLLERS = Number(process.env.POLLERS || 4);
+if (!RELAY_KEY) { console.error('Set SIMHOURS_RELAY_KEY in .env (copy .env.example) or the environment.'); process.exit(1); }
+
+const relay = new McpClient(RELAY_URL, RELAY_KEY, 'relay');
+const op = new Operator();
+
+export function callParts(item) {
+  const p = item.payload ?? item.call ?? item.request ?? item;
+  let name = pick(p, ['tool', 'name', 'method', 'params.name']) ?? pick(item, ['tool', 'name']);
+  let args = pick(p, ['arguments', 'input', 'args', 'params.arguments']) ?? pick(item, ['arguments', 'input']) ?? {};
+  if (typeof args === 'string') { try { args = JSON.parse(args); } catch { /* keep */ } }
+  if (name === 'tools/call') { name = pick(p, ['params.name']); args = pick(p, ['params.arguments']) || {}; }
+  return { name, args };
+}
+
+const redact = (a) => JSON.parse(JSON.stringify(a || {}, (k, v) => (/token|secret|key|bearer|password/i.test(k) && typeof v === 'string' ? `[${v.length} chars]` : v)));
+const seenKinds = new Set();
+
+async function handle(item) {
+  const mid = item.message_id ?? item.id;
+  const kind = item.kind ?? item.type;
+  if (!seenKinds.has(kind)) { seenKinds.add(kind); log('relay_first_item', { kind, item: redact(item) }); }
+  let output; let error;
+  try {
+    if (kind === 'call' || (!kind && callParts(item).name)) {
+      const { name, args } = callParts(item);
+      output = await op.handleCall(name, args || {});
+      log('call', { tool: name, args: redact(args), output });
+    } else if (kind === 'health' || kind === 'probe') output = { ok: true, healthy: true, ...op.describe() };
+    else if (kind === 'webhook') { const body = pick(item, ['body', 'payload.body', 'payload']); output = await op.deliver({ events: [typeof body === 'string' ? JSON.parse(body) : body] }); }
+    else output = { ok: true };
+  } catch (e) { error = String(e.message || e); log('handle_error', { mid, kind, error, stack: String(e.stack).slice(0, 800) }); }
+  const reply = { message_id: mid };
+  if (error) reply.error = { code: 'handler_error', message: error.slice(0, 500) };
+  else reply.output = output && typeof output === 'object' && !Array.isArray(output) ? output : { value: output };
+  await relay.call('endpoint_reply', reply, { retries: 4 }).catch((e) => log('reply_failed', { mid, error: String(e.message) }));
+}
+
+function itemsFrom(r) {
+  if (!r) return [];
+  if (Array.isArray(r)) return r;
+  if (r.message_id) return [r];
+  const x = pick(r, ['item', 'items', 'message', 'messages', 'next']);
+  return !x ? [] : Array.isArray(x) ? x : [x];
+}
+
+async function poller(n) {
+  for (;;) {
+    try {
+      const r = await relay.call('endpoint_inbox_next', { wait_s: 25 }, { timeoutMs: 40000 });
+      for (const item of itemsFrom(r)) {
+        const mid = item.message_id ?? item.id;
+        try { await relay.call('endpoint_inbox_ack', { message_id: mid }, { retries: 2 }); } catch (e) { log('ack_failed', { mid, error: String(e.message) }); continue; }
+        handle(item).catch((e) => log('handle_crash', { error: String(e.stack || e) }));
+      }
+    } catch (e) { log('poll_error', { n, error: String(e.message) }); await new Promise((res) => setTimeout(res, 2000)); }
+  }
+}
+
+(async () => {
+  console.log(`${NAME} ${VERSION} (operator@1.0.0 over the relay). Log: ${logFile}`);
+  await relay.init();
+  log('relay_tools', { tools: Object.values(relay.tools).map((t) => ({ name: t.name, inputSchema: t.inputSchema })) });
+  for (let i = 0; i < POLLERS; i++) poller(i);
+})().catch((e) => { console.error(e); process.exit(1); });

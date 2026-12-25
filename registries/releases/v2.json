@@ -1,0 +1,30 @@
+{
+  "id": "v2",
+  "owner_id": "brook",
+  "owners": [
+    "brook@1",
+    "brook@2"
+  ],
+  "products": [
+    "delivery-harness@3",
+    "delivery-harness@4",
+    "backlog-audit@1"
+  ],
+  "agents": {
+    "lead": "lead@1",
+    "research": "research@1",
+    "outreach": "outreach@1",
+    "conversation": "conversation@2",
+    "pilot": "pilot@1",
+    "dreaming": "dreaming@1"
+  },
+  "flags": {
+    "router_floor_key": "min_tier",
+    "meter_cached_field": "by_api_version",
+    "reply_handler_marks_text_stop": true,
+    "sender_checks_optout_list": true,
+    "sweep_lock": true,
+    "price_check": true
+  },
+  "why": "Fixes for interim scenarios S1-S4; see FAILURES.md."
+}

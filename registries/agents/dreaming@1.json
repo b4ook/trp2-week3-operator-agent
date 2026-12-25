@@ -1,0 +1,68 @@
+{
+  "id": "dreaming",
+  "version": 1,
+  "extends": null,
+  "role": "Maintenance agent: runs while the system is idle; compacts threads, merges duplicate notes, keeps commitments.",
+  "goal": "Memory that loads small and stays true.",
+  "instructions": "Compact each long thread to a summary. Never drop an open commitment or an opt-out. Merge duplicate notes, keeping the newest source.",
+  "model": {
+    "tier": "economy",
+    "max_tokens_per_step": 2000,
+    "usd_per_day": 0.5
+  },
+  "tools": {
+    "compact_thread": "act",
+    "merge_notes": "act",
+    "propose_agent_change": "wait"
+  },
+  "context_recipe": {
+    "budget_tokens": 2000,
+    "sources": [
+      {
+        "name": "thread",
+        "from": "memory.prospect one person's full thread",
+        "form": "messages",
+        "max_tokens": 1500,
+        "priority": "high"
+      },
+      {
+        "name": "commitments",
+        "from": "memory.prospect open commitments",
+        "form": "list",
+        "max_tokens": 300,
+        "priority": "pinned"
+      }
+    ],
+    "kept_out": [
+      "other prospects"
+    ],
+    "writes": [
+      "memory.prospect summary"
+    ]
+  },
+  "memory": {
+    "reads": [
+      "prospect",
+      "system"
+    ],
+    "writes": [
+      "prospect"
+    ]
+  },
+  "triggers": [
+    "idle.nightly"
+  ],
+  "skills": [
+    "compaction"
+  ],
+  "evals": [
+    "commitment-kept"
+  ],
+  "lineage": [
+    {
+      "version": 1,
+      "by": "Brook",
+      "why": "First maintenance record."
+    }
+  ]
+}

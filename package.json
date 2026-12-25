@@ -1,0 +1,19 @@
+{
+  "name": "trp2-week3-operator-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Operator agent: a persistent multi-agent system that sells the products its owner registers (TRP2 Week 3).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "validate": "node src/cli.mjs validate",
+    "week": "node src/cli.mjs week",
+    "evals": "node src/cli.mjs evals",
+    "docs": "node src/cli.mjs docs",
+    "all": "node src/cli.mjs all",
+    "simhours": "node src/simhours/operator.mjs",
+    "test": "node test/simhours-smoke.mjs && node src/cli.mjs validate"
+  }
+}
