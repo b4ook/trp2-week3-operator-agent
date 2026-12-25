@@ -6,7 +6,7 @@ import path from 'node:path';
 import { ROOT } from '../util.mjs';
 import { McpClient } from './mcp.mjs';
 import { Operator, pick, NAME, VERSION } from './agent.mjs';
-import { log, logFile } from './log.mjs';
+import { log, logFile, redact, shapeOf, addSecret } from './log.mjs';
 
 for (const line of (() => { try { return fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n'); } catch { return []; } })()) {
   const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
@@ -16,6 +16,7 @@ const RELAY_URL = process.env.SIMHOURS_RELAY_URL || 'https://swan.10academy.org/
 const RELAY_KEY = process.env.SIMHOURS_RELAY_KEY;
 const POLLERS = Number(process.env.POLLERS || 4);
 if (!RELAY_KEY) { console.error('Set SIMHOURS_RELAY_KEY in .env (copy .env.example) or the environment.'); process.exit(1); }
+addSecret(RELAY_KEY);
 
 const relay = new McpClient(RELAY_URL, RELAY_KEY, 'relay');
 const op = new Operator();
@@ -29,26 +30,30 @@ export function callParts(item) {
   return { name, args };
 }
 
-const redact = (a) => JSON.parse(JSON.stringify(a || {}, (k, v) => (/token|secret|key|bearer|password/i.test(k) && typeof v === 'string' ? `[${v.length} chars]` : v)));
 const seenKinds = new Set();
 
 async function handle(item) {
   const mid = item.message_id ?? item.id;
   const kind = item.kind ?? item.type;
-  if (!seenKinds.has(kind)) { seenKinds.add(kind); log('relay_first_item', { kind, item: redact(item) }); }
+  if (!seenKinds.has(kind)) { seenKinds.add(kind); log('relay_first_item', { kind, shape: shapeOf(item), item }); }
   let output; let error;
   try {
     if (kind === 'call' || (!kind && callParts(item).name)) {
       const { name, args } = callParts(item);
       output = await op.handleCall(name, args || {});
-      log('call', { tool: name, args: redact(args), output });
+      // log() redacts secrets at any depth; args_shape gives the keys and types the contract really uses.
+      log('call', { tool: name, args_shape: shapeOf(args), args, output });
     } else if (kind === 'health' || kind === 'probe') output = { ok: true, healthy: true, ...op.describe() };
-    else if (kind === 'webhook') { const body = pick(item, ['body', 'payload.body', 'payload']); output = await op.deliver({ events: [typeof body === 'string' ? JSON.parse(body) : body] }); }
-    else output = { ok: true };
+    else if (kind === 'webhook') {
+      let body = pick(item, ['body', 'payload.body', 'payload']);
+      if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = { type: 'text', data: { text: body } }; } }
+      log('webhook', { shape: shapeOf(body) });
+      output = await op.handleCall('deliver', { session_id: pick(body || {}, ['session_id', 'data.session_id']), events: [body] });
+    } else output = { ok: true };
   } catch (e) { error = String(e.message || e); log('handle_error', { mid, kind, error, stack: String(e.stack).slice(0, 800) }); }
   const reply = { message_id: mid };
   if (error) reply.error = { code: 'handler_error', message: error.slice(0, 500) };
-  else reply.output = output && typeof output === 'object' && !Array.isArray(output) ? output : { value: output };
+  else reply.output = redact(output && typeof output === 'object' && !Array.isArray(output) ? output : { value: output });
   await relay.call('endpoint_reply', reply, { retries: 4 }).catch((e) => log('reply_failed', { mid, error: String(e.message) }));
 }
 

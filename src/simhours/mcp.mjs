@@ -1,11 +1,12 @@
 // MCP client over Streamable HTTP. Taken from our Week 1 repo (b4ook/trp2-week1-routed-harness, friday-larkspur, friday/src/mcp.mjs), with logging moved to ./log.mjs.
 // Minimal MCP client over Streamable HTTP (JSON or SSE responses). No dependencies.
-import { log } from './log.mjs';
+import { log, addSecret } from './log.mjs';
 
 export class McpClient {
   constructor(url, token, name = 'client') {
     this.url = url;
     this.token = token;
+    addSecret(token);
     this.name = name;
     this.session = null;
     this.nextId = 1;
@@ -55,19 +56,27 @@ export class McpClient {
     return text ? JSON.parse(text) : null;
   }
 
-  async init() {
+  async init({ timeoutMs = 20000 } = {}) {
     if (!this.ready) {
       this.ready = (async () => {
         const r = await this._post({
           jsonrpc: '2.0', id: this.nextId++, method: 'initialize',
           params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'trp2-operator-agent', version: '1.0.0' } },
-        });
+        }, { timeoutMs });
         if (r?.error) throw new Error(`initialize failed: ${JSON.stringify(r.error)}`);
         await this._post({ jsonrpc: '2.0', method: 'notifications/initialized' }).catch(() => {});
-        const tl = await this._post({ jsonrpc: '2.0', id: this.nextId++, method: 'tools/list', params: {} });
+        const tools = [];
+        let cursor;
+        for (let page = 0; page < 10; page++) {
+          const tl = await this._post({ jsonrpc: '2.0', id: this.nextId++, method: 'tools/list', params: cursor ? { cursor } : {} }, { timeoutMs });
+          tools.push(...(tl?.result?.tools || []));
+          cursor = tl?.result?.nextCursor;
+          if (!cursor) break;
+        }
         this.tools = {};
-        for (const t of tl?.result?.tools || []) this.tools[t.name] = t;
-        log('mcp', { client: this.name, tools: Object.keys(this.tools), schemas: Object.fromEntries(Object.values(this.tools).map((t) => [t.name, Object.keys(t.inputSchema?.properties || {})])) });
+        for (const t of tools) this.tools[t.name] = t;
+        // The full schemas (required fields, enums), so the real field names can be fixed after practice.
+        log('mcp', { client: this.name, tools: Object.values(this.tools).map((t) => ({ name: t.name, description: String(t.description || '').slice(0, 300), inputSchema: t.inputSchema ?? null })) });
       })().catch((e) => { this.ready = null; throw e; });
     }
     return this.ready;
@@ -80,6 +89,8 @@ export class McpClient {
     if (!props) return args;
     const out = {};
     for (const [k, v] of Object.entries(args)) if (k in props && v !== undefined) out[k] = v;
+    const missing = (schema.required || []).filter((k) => out[k] === undefined);
+    if (missing.length) log('args_missing_required', { client: this.name, name, missing, sent: Object.keys(out), offered: Object.keys(args) });
     return out;
   }
 
