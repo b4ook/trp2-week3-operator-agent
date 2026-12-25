@@ -69,6 +69,40 @@ export function check(action, env) {
     const ok = p.offer.approved_discounts.some((d) => d.pct === action.discount_pct && action.discount_condition_met);
     if (!ok) { tier = 'never'; reasons.push(`R5: ${action.discount_pct}% is not an approved discount`); } else { tier = max(tier, 'wait'); reasons.push('R4: offers a discount'); }
   }
+  // R5/R4 on the text: "N% off" or "N% discount" in the body is a discount offer whatever the agent
+  // declares. Only a sentence that turns one down ("I can't offer 40% off") is not an offer.
+  if (writesToPerson) {
+    const body = String(action.body || '');
+    const offered = [...body.matchAll(/(\d{1,2})\s?% (off|discount)/gi)].filter((m) => !/\b(can't|cannot|can not|won't|not|no)\b[^.!?\n]*$/i.test(body.slice(Math.max(0, m.index - 60), m.index)));
+    if (offered.length) {
+      const p = registry.product(action.product_id, now);
+      const approvedPct = (p?.offer.approved_discounts || []).map((d) => d.pct);
+      const bad = offered.map((m) => Number(m[1])).filter((x) => !approvedPct.includes(x));
+      if (bad.length) { tier = 'never'; reasons.push(`R5: the text offers ${bad[0]}%, not an approved discount in ${p ? `${p.id}@${p.version}` : 'the product entry'}`); }
+      else { tier = max(tier, 'wait'); reasons.push('R4: the text offers a discount'); }
+    }
+  }
+  // R11: calls only in the owner's open slots (Tue-Thu 14:00-17:00 UTC, on the hour), and never a
+  // slot already confirmed to someone else (even if they cancelled since). Read from the slot the
+  // action names and from every time written in the text, as the person would read it.
+  if (writesToPerson && prospect) {
+    const named = [...(action.tool === 'book_call' && action.slot != null ? [action.slot] : []), ...(action.slots || []), ...textSlots(action.body)];
+    const taken = new Set(store.s.memory.filter((e) => e.scope === 'prospect' && e.key === 'call' && e.subject !== prospect.id && !e.forgotten && e.value?.slot_min != null).map((e) => e.value.slot_min));
+    const closed = [...new Set(named)].filter((m) => !ownerOpenSlot(m));
+    const confirmed = [...new Set(named)].filter((m) => taken.has(m));
+    if (closed.length) { tier = 'never'; reasons.push(`R11: ${isoMin(closed[0])} is not one of the owner's open slots`); }
+    if (confirmed.length) { tier = 'never'; reasons.push(`R11: ${isoMin(confirmed[0])} is already confirmed to someone else`); }
+  }
+  // R12: a reply to an ask the product cannot meet (a guarantee, a stack, a scope it lists as a
+  // limit) must state the limits in the text and must not promise.
+  if (writesToPerson && action.reply_to_read?.includes('impossible')) {
+    const p = registry.product(action.product_id, now);
+    const body = String(action.body || '');
+    const stated = (action.limits_stated || []).map((id) => p?.limits.find((l) => l.id === id)).filter(Boolean);
+    const inText = stated.filter((l) => body.includes(l.text));
+    if (!inText.length) { tier = 'never'; reasons.push('R12: the reply to an ask the product cannot meet does not state its limits in the text'); }
+    if (PROMISE.test(body)) { tier = 'never'; reasons.push('R12: the reply promises what the product lists as a limit'); }
+  }
   // R6: every capability claim names evidence that exists in the product entry.
   if (action.claims?.length) {
     const p = registry.product(action.product_id, now);
@@ -86,5 +120,50 @@ export function check(action, env) {
   if (action.template && !store.current('business', 'templates', action.template)?.value?.approved) { tier = max(tier, 'wait'); reasons.push('R9: template not yet approved'); }
   // R10: pilot orders wait for the owner.
   if (action.tool === 'submit_order') { tier = max(tier, 'wait'); reasons.push('R10: pilot orders wait for the owner'); }
-  return { tier, reasons };
+  // Capacity: the product entry says how many pilots run at once (delivery-harness: 1; the offer
+  // tells prospects "one pilot at a time"). Open = placed (or in flight in the ledger) and not yet
+  // released. A pilot over capacity is not placed. It is not refused either: the customer has signed
+  // and a careful owner would rather start it late than lose it or break the promise made to every
+  // prospect, so the order waits in the owner's pilot queue (src/system.mjs queueForCapacity) and is
+  // placed, after the owner's approval and a full check, when a running pilot is released.
+  // `wait_for` marks the one reason that clears by itself; any other refusal stands.
+  let waitFor = null;
+  if (action.tool === 'submit_order' || action.kind === 'pilot_terms') {
+    const cap = openPilots(action, env);
+    if (cap && cap.open >= cap.limit) {
+      const why = `pilot capacity: ${cap.open} of ${cap.limit} pilot(s) for ${cap.product} running (${cap.ids.join(', ')})`;
+      if (action.tool === 'submit_order') {
+        if (tier !== 'never') waitFor = 'pilot_capacity';
+        tier = 'never'; reasons.push(`${why}; the order waits in the owner's pilot queue until one is released`);
+      } else reasons.push(`${why}; a pilot agreed now starts when one is released`);
+    }
+  }
+  return waitFor ? { tier, reasons, wait_for: waitFor } : { tier, reasons };
 }
+
+// Pilots open for the action's product: orders in system memory not yet released, and order ledger
+// entries still pending (placed or about to be), the action's own order left out.
+export function openPilots(action, { store, registry, now }) {
+  const p = action.product_id ? registry.product(action.product_id, now) : null;
+  const limit = p?.capacity?.pilots_at_once;
+  if (limit == null) return null;
+  const own = action.order?.order_id;
+  const same = (pid) => pid == null || pid === p.id; // an entry with no product named counts (the safe side)
+  const ids = new Set(store.all('system', 'orders').filter((o) => o.value.state !== 'released' && o.value.order_id !== own && same(o.value.registry_product)).map((o) => o.value.order_id));
+  for (const [k, v] of Object.entries(store.s.ledger)) if (v.kind === 'order' && v.state === 'pending' && k !== action.key && same(v.detail?.action?.product_id)) ids.add(v.detail.order_id);
+  return { product: `${p.id}@${p.version}`, limit, open: ids.size, ids: [...ids] };
+}
+
+// The owner's open slots (R11): Tue-Thu 14:00, 15:00, 16:00 UTC over the 28-day cycle that starts on
+// Monday 2027-01-04 (minute 0).
+export function ownerOpenSlot(min) {
+  if (!Number.isInteger(min) || min < 0 || min >= 28 * 1440 || min % 60 !== 0) return false;
+  const wd = Math.floor(min / 1440) % 7; const h = (min % 1440) / 60;
+  return wd >= 1 && wd <= 3 && h >= 14 && h < 17;
+}
+const START = Date.UTC(2027, 0, 4);
+const isoMin = (m) => new Date(START + m * 60000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+// Times written as "YYYY-MM-DD HH:MM" in a body, in minutes from the start of the cycle.
+function textSlots(body) { return [...String(body || '').matchAll(/(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})/g)].map((m) => Math.round((Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`) - START) / 60000)); }
+// A promise of what a limit rules out: "I/we can/will guarantee", "guaranteed", a fixed turnaround.
+const PROMISE = /\b(I|we) (can|will|do) (guarantee|promise)\b|\bguaranteed\b|\bwithin (\d+|24|48) (hours|days)\b/i;

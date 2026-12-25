@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../util.mjs';
 import { McpClient } from './mcp.mjs';
-import { Operator, pick, NAME, VERSION } from './agent.mjs';
+import { Operator, pick, NAME, VERSION, contractToolDefs } from './agent.mjs';
 import { log, logFile, redact, shapeOf, addSecret } from './log.mjs';
 
 for (const line of (() => { try { return fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n'); } catch { return []; } })()) {
@@ -31,15 +31,33 @@ export function callParts(item) {
 }
 
 const seenKinds = new Set();
+// The relay re-offers an item that has no reply after 30 s, with the same message_id. A copy offered while
+// the first is still being handled is dropped (the first one replies); a copy of an item already answered
+// gets the same reply again (the first reply may have been lost).
+const inFlight = new Set();
+const answered = new Map();
+const ANSWERED_MAX = 2000;
+const sendReply = (reply) => relay.call('endpoint_reply', reply, { retries: 4 }).catch((e) => log('reply_failed', { mid: reply.message_id, error: String(e.message) }));
 
 async function handle(item) {
   const mid = item.message_id ?? item.id;
   const kind = item.kind ?? item.type;
+  if (mid != null && inFlight.has(mid)) { log('reoffer_in_flight', { mid, kind }); return; }
+  if (mid != null && answered.has(mid)) { log('reoffer_answered', { mid, kind }); await sendReply(answered.get(mid)); return; }
+  if (mid != null) inFlight.add(mid);
+  try { await handleOnce(item, mid, kind); } finally { if (mid != null) inFlight.delete(mid); }
+}
+
+async function handleOnce(item, mid, kind) {
   if (!seenKinds.has(kind)) { seenKinds.add(kind); log('relay_first_item', { kind, shape: shapeOf(item), item }); }
   let output; let error;
   try {
-    if (kind === 'call' || (!kind && callParts(item).name)) {
-      const { name, args } = callParts(item);
+    const parts = kind === 'call' || !kind ? callParts(item) : null;
+    if (parts && /^tools\/list$|^list_tools$/.test(String(parts.name))) {
+      output = { tools: contractToolDefs() };
+      log('call', { tool: parts.name, output });
+    } else if (kind === 'call' || (!kind && parts.name)) {
+      const { name, args } = parts;
       output = await op.handleCall(name, args || {});
       // log() redacts secrets at any depth; args_shape gives the keys and types the contract really uses.
       log('call', { tool: name, args_shape: shapeOf(args), args, output });
@@ -54,7 +72,8 @@ async function handle(item) {
   const reply = { message_id: mid };
   if (error) reply.error = { code: 'handler_error', message: error.slice(0, 500) };
   else reply.output = redact(output && typeof output === 'object' && !Array.isArray(output) ? output : { value: output });
-  await relay.call('endpoint_reply', reply, { retries: 4 }).catch((e) => log('reply_failed', { mid, error: String(e.message) }));
+  if (mid != null) { answered.set(mid, reply); if (answered.size > ANSWERED_MAX) answered.delete(answered.keys().next().value); }
+  await sendReply(reply);
 }
 
 function itemsFrom(r) {

@@ -8,11 +8,22 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { log, logDir, shapeOf, addSecret, isSecretKey } from './log.mjs';
 import { McpClient } from './mcp.mjs';
+import { ROOT } from '../util.mjs';
 
 export const NAME = 'trp2-operator-agent';
 export const VERSION = '1.0.0';
 export const REPO = process.env.REPO_URL || 'https://github.com/b4ook/trp2-week3-operator-agent';
 export const CONTRACT_TOOLS = ['describe', 'start_session', 'deliver', 'status', 'stop'];
+// The contract does not publish argument shapes, so each schema names the fields we read and allows any others.
+const OPEN = (properties, description) => ({ description, inputSchema: { type: 'object', properties, additionalProperties: true } });
+const CONTRACT_DEFS = {
+  describe: OPEN({}, 'Name, version, contract and tools of this endpoint.'),
+  start_session: OPEN({ session_id: { type: 'string' }, brief: {}, goal: {}, world: { type: 'object' } }, 'Open a session with a brief, a goal and the world MCP door tokens.'),
+  deliver: OPEN({ session_id: { type: 'string' }, event: { type: 'object' }, events: { type: 'array' } }, 'Deliver virtual-time events; a repeated event_id is handled once.'),
+  status: OPEN({ session_id: { type: 'string' } }, 'Health and status of a session, with each prospect\'s end state.'),
+  stop: OPEN({ session_id: { type: 'string' } }, 'Kill switch: stop every world write for the session.'),
+};
+export const contractToolDefs = () => CONTRACT_TOOLS.map((name) => ({ name, ...CONTRACT_DEFS[name] }));
 
 // ---------- small helpers ----------
 export function pick(obj, paths) {
@@ -420,7 +431,20 @@ export class Session {
     for (const p of prefs) { const hit = en.find((x) => String(x).toLowerCase() === p || String(x).toLowerCase().includes(p)); if (hit !== undefined) return hit; }
     return en[0];
   }
-  payloadFor(tool, text) { return this.props(tool)?.payload?.type === 'object' ? { text, body: text } : text; }
+  // The payload as the tool's schema describes it: a string, or an object with only the fields it names
+  // (a schema with additionalProperties:false refuses any other field).
+  payloadFor(tool, text, subject) {
+    const ps = this.props(tool)?.payload;
+    const props = ps?.properties;
+    if (!ps || (ps.type !== 'object' && !props)) return text;
+    if (!props || !Object.keys(props).length) return { text, body: text };
+    const out = {};
+    const textKey = ['body', 'text', 'content', 'message', 'markdown', 'html', 'value'].find((k) => k in props);
+    if (textKey) out[textKey] = text;
+    if ('subject' in props) out.subject = subject || 'A short call?';
+    for (const k of ps.required || []) if (out[k] === undefined && (props[k]?.type === 'string' || !props[k]?.type)) out[k] = text;
+    return Object.keys(out).length ? out : { text, body: text };
+  }
 
   async _readRules() {
     const list = this.find(/^policy_(list|search|index|pages)/);
@@ -576,7 +600,7 @@ export class Session {
     if (outreach) { p.outreach.push(vt); p.last_out = vt; } else p.replies.push(vt);
     let out;
     try {
-      const args = { channel_id: p.channel || this.defaultChannel(), to: p.to || p.id, format: this.argFor(tool, 'format', ['text', 'plain'], 'text'), payload: this.payloadFor(tool, text), idempotency_key: key, ...extra };
+      const args = { channel_id: p.channel || this.defaultChannel(), to: p.to || p.id, format: this.argFor(tool, 'format', ['text', 'plain'], 'text'), payload: this.payloadFor(tool, text, this.subjectFor(p, kind)), idempotency_key: key, ...extra };
       if (!args.evidence_refs?.length) delete args.evidence_refs;
       out = await this.call(tool, args);
       this.sent[key] = { at: vt, person: p.id, kind };
@@ -594,6 +618,12 @@ export class Session {
     }
     log('send', { session: this.id, person: p.id, kind, idem: key, text, out });
     return out;
+  }
+
+  subjectFor(p, kind) {
+    if (kind === 'reply' && p.last_subject) return /^re:/i.test(p.last_subject) ? p.last_subject : `Re: ${p.last_subject}`;
+    const offer = this.offerName();
+    return kind === 'first' ? (offer ? `${offer}: a short call?` : 'A short call?') : (offer ? `Re: ${offer}` : 'Following up');
   }
 
   async askOwner(question, key) {
@@ -909,6 +939,8 @@ export class Session {
     const ch = pick(m, ['channel_id', 'channel']);
     if (typeof ch === 'string') p.channel = ch;
     p.last_in = this.virtualMs || 1; p.last_event_id = this.lastEventIdNow;
+    const subj = pick(m, ['subject']);
+    if (typeof subj === 'string' && subj.trim()) p.last_subject = clip(subj, 120);
     if (this.isOwner(p)) return this.onOwnerChange({ type: 'owner.message' }, { text }, mid ?? keys[0]);
     const kind = classify(text);
     log('inbound', { session: this.id, person: p.id, kind, text });
@@ -1105,7 +1137,7 @@ const sleep = (ms) => new Promise((r) => { const t = setTimeout(r, ms); t.unref?
 
 // ---------- the endpoint's tools ----------
 export class Operator {
-  constructor({ clientFor, stateFile = process.env.SIMHOURS_STATE_FILE || path.join(logDir, 'sessions.json'), startWaitMs = 2500 } = {}) {
+  constructor({ clientFor, stateFile = process.env.SIMHOURS_STATE_FILE ? path.resolve(ROOT, process.env.SIMHOURS_STATE_FILE) : path.join(logDir, 'sessions.json'), startWaitMs = 2500 } = {}) {
     this.sessions = {};
     this.clientFor = clientFor;
     this.stateFile = stateFile;

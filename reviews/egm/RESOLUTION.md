@@ -38,3 +38,22 @@ Fix = code or text changed; disclose = stated as a gap in CLAIMS.md; decline = l
 ## The Sim Hours endpoint (`zoom_out_report.md`)
 
 All 15 findings were fixed in `src/simhours/` and covered by `test/simhours-more.mjs` (20 checks): a wider opt-out reader and opt-out events; a kill flag only the stop tool sets, checked before every write; one queue per session and an in-flight map for duplicate event ids; door tokens found anywhere in the arguments; sessions saved and reloaded after a restart; prices only from lines worded as a price, the owner's change first, nothing quoted when unclear; company-wide security holds; a short first message that does not paste the brief; honest answers to asks the offer cannot meet; R7 limits as in the owner record; per-prospect end states in `status` and in the CRM; recursive secret redaction; a fast `start_session`; full tool schemas logged once. Not done: a fixed map of the world's real tool names, which needs the practice run's log.
+
+## Second round (`regrade_report.md`, commit 553a2d1)
+
+A fresh grader re-scored the repository after the first round (3 to 4 of 5 per row) and named what still cost points. Done since:
+
+| Finding | What was done |
+|---|---|
+| Gaps not disclosed (pilot capacity, the delivery channel stub, `kept_out`, order-crash recovery, per-agent budgets, trace lines without cost) | **Fix** where possible (below); the rest **disclosed** as G14 to G17. |
+| Two pilots ran at once though the offer says one at a time | **Fix.** The policy check enforces `pilots_at_once`; a signed pilot over the limit waits and starts when the running one is released (eval case `pilot-capacity`). |
+| The lead's context held prices and message text | **Fix.** Open commitments reach the lead without amounts; the close-out gives no message text. |
+| Order recovery lost the action; no crash hit an order | **Fix.** The order ledger keeps the action; `recover()` writes the order's memory; crash 3 now hits a pilot order (eval case `order-recovered-after-crash`). |
+| Weak evals | **Fix.** Vacuous results are labelled and count as fails; `second-product-same-agents` needs a real conversation; `forecast-scored-weekly` needs a plan change; the kill-switch case injects a reply during the stop; rule-unit checks run on every seed with varied inputs; `pilot-ordered-once` tests the channel's timeout path on every seed. |
+| R11 and R12 outside the policy check; send-time rewrites not checked | **Fix.** Both are in `check()`; every action is checked again at send time. |
+| Per-agent budgets never read | **Fix** for `max_tokens_per_step`; `usd_per_day` alerts only (G15). |
+| AUTONOMY cited the answer, not the question; figure slips; hard-coded "40%"/"50%" text; a comment promising a model option | **Fix.** |
+
+Found while fixing: the registry compared `effective_from` as text, so an owner change took effect one minute late and the day-15 price change was first read under the old entry; it now compares times. The simulated people offered the backlog audit never reacted to it (a field moved in round one); fixed, so the second product now books calls. The Sim Hours endpoint got an end-to-end test over HTTP (`test/simhours-e2e.mjs`), which found and fixed seven transport bugs.
+
+Not reached: the goal on every eval seed. It is met on 36 of 40 seeds but on 1 of the 3 eval seeds and not in the submitted week (G7). Changing agents until seeds 1 to 3 pass would be fitting to the eval, so it was not done.

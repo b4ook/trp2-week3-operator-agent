@@ -14,18 +14,18 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-1"
   },
   {
-    "key": "msg:sigrid-halvorsen:first",
-    "to": "sigrid-halvorsen@nordvik.sandbox.invalid",
+    "key": "msg:lena-vogt:first",
+    "to": "lena-vogt@tallow-finch.sandbox.invalid",
     "kind": "first",
     "at": 660,
-    "subject": "Nordvik Health Apps: backlog fit audit",
-    "body": "Hi Sigrid,\n\nI offer teams like Nordvik Health Apps (patient apps) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "subject": "Tallow & Finch: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Lena,\n\nI offer teams like Tallow & Finch (web agency (client sites)) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -34,8 +34,8 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-2"
   },
@@ -54,7 +54,7 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-3"
@@ -65,7 +65,7 @@
     "kind": "quote",
     "at": 901,
     "subject": "Re: price",
-    "body": "Hi Jonas,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nBrook",
+    "body": "Hi Jonas,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nSo I can see whether it fits your backlog: Roughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook",
     "prices": [
       450
     ],
@@ -76,58 +76,39 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-4"
   },
   {
-    "key": "msg:jonas-petrak:re:ev-1-477-1122",
-    "to": "jonas-petrak@tallow-finch.sandbox.invalid",
+    "key": "msg:lena-vogt:re:ev-1-473-1371",
+    "to": "lena-vogt@tallow-finch.sandbox.invalid",
     "kind": "answer",
-    "at": 1962,
-    "subject": "Re: your question",
-    "body": "Hi Jonas,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nThe price I sent on 2027-01-04 stands: $450 per accepted change.\n\nBrook",
-    "prices": [
-      450
-    ],
-    "states_limits": false,
+    "at": 1371,
+    "subject": "Re: turnaround",
+    "body": "Hi Lena,\n\nI can't guarantee that, and I'd rather say so now:\n- It makes no turnaround guarantee: timing on a real team's backlog has not been measured.\n- It does not do infrastructure migrations, database migrations on live data or security reviews.\n\nWhere it can help is small, specified tickets with tests. If that is part of your backlog, a pilot of up to 4 changes would show it.\n\nBrook",
+    "prices": [],
+    "states_limits": true,
     "slots": [],
     "price_usd": null,
     "claims": [],
-    "limits_stated": [],
+    "limits_stated": [
+      "no-turnaround-guarantee",
+      "no-infra"
+    ],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-5"
   },
   {
-    "key": "msg:chen-abara:first",
-    "to": "chen-abara@corvid-labs.sandbox.invalid",
-    "kind": "first",
-    "at": 1980,
-    "subject": "Corvid Labs: backlog fit audit",
-    "body": "Hi Chen,\n\nI offer teams like Corvid Labs (e-commerce platform) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-6"
-  },
-  {
     "key": "msg:dara-lindqvist:first",
     "to": "dara-lindqvist@daleside-software.sandbox.invalid",
     "kind": "first",
-    "at": 2040,
+    "at": 1980,
     "subject": "Daleside Software: verified delivery harness (week 2), sold as a service",
     "body": "Hi Dara,\n\nI offer teams like Daleside Software (HR SaaS) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
@@ -138,82 +119,16 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-7"
-  },
-  {
-    "key": "msg:eli-mensah:first",
-    "to": "eli-mensah@ember-ledger.sandbox.invalid",
-    "kind": "first",
-    "at": 2100,
-    "subject": "Ember Ledger: backlog fit audit",
-    "body": "Hi Eli,\n\nI offer teams like Ember Ledger (CRM add-on) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-8"
-  },
-  {
-    "key": "msg:jonas-petrak:re:ev-1-480-2440",
-    "to": "jonas-petrak@tallow-finch.sandbox.invalid",
-    "kind": "answer",
-    "at": 2440,
-    "subject": "Re: your question",
-    "body": "Hi Jonas,\n\nBrook could do 2027-01-07 14:00, or 2027-01-07 15:00, or 2027-01-07 16:00 (UTC). Which suits you?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      5160,
-      5220,
-      5280
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-9"
-  },
-  {
-    "key": "book:jonas-petrak",
-    "to": "jonas-petrak@tallow-finch.sandbox.invalid",
-    "kind": "confirm_call",
-    "at": 2736,
-    "subject": "Call confirmed",
-    "body": "Hi Jonas,\n\nBooked: 2027-01-07 14:00 UTC with Brook.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      5160
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-10"
+    "message_id": "mail-6"
   },
   {
     "key": "msg:gus-moreau:first",
     "to": "gus-moreau@fernhill.sandbox.invalid",
     "kind": "first",
-    "at": 3420,
+    "at": 2040,
     "subject": "Fernhill: verified delivery harness (week 2), sold as a service",
     "body": "Hi Gus,\n\nI offer teams like Fernhill (e-commerce platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
@@ -224,16 +139,42 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-11"
+    "message_id": "mail-7"
+  },
+  {
+    "key": "msg:jonas-petrak:re:ev-1-477-1242",
+    "to": "jonas-petrak@tallow-finch.sandbox.invalid",
+    "kind": "answer",
+    "at": 2082,
+    "subject": "Re: your question",
+    "body": "Hi Jonas,\n\nBrook could do 2027-01-06 14:00, or 2027-01-06 15:00, or 2027-01-06 16:00 (UTC). Which suits you?\n\nThe price I sent on 2027-01-04 stands: $450 per accepted change.\n\nBrook",
+    "prices": [
+      450
+    ],
+    "states_limits": false,
+    "slots": [
+      3720,
+      3780,
+      3840
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-8"
   },
   {
     "key": "msg:hana-kowalski:first",
     "to": "hana-kowalski@gannet-systems.sandbox.invalid",
     "kind": "first",
-    "at": 3480,
+    "at": 2100,
     "subject": "Gannet Systems: verified delivery harness (week 2), sold as a service",
     "body": "Hi Hana,\n\nI offer teams like Gannet Systems (learning platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
@@ -244,16 +185,16 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-12"
+    "message_id": "mail-9"
   },
   {
     "key": "msg:ivo-duarte:first",
     "to": "ivo-duarte@harrow-pike.sandbox.invalid",
     "kind": "first",
-    "at": 3540,
+    "at": 3420,
     "subject": "Harrow & Pike: verified delivery harness (week 2), sold as a service",
     "body": "Hi Ivo,\n\nI offer teams like Harrow & Pike (analytics web app) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
@@ -264,58 +205,16 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-13"
-  },
-  {
-    "key": "msg:hana-kowalski:re:ev-1-491-3855:quote",
-    "to": "hana-kowalski@gannet-systems.sandbox.invalid",
-    "kind": "quote",
-    "at": 4860,
-    "subject": "Re: price",
-    "body": "Hi Hana,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nBrook",
-    "prices": [
-      450
-    ],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": 450,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-14"
-  },
-  {
-    "key": "msg:kofi-ibrahim:first",
-    "to": "kofi-ibrahim@ivory-loop.sandbox.invalid",
-    "kind": "first",
-    "at": 4860,
-    "subject": "Ivory Loop: backlog fit audit",
-    "body": "Hi Kofi,\n\nI offer teams like Ivory Loop (CRM add-on) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-15"
+    "message_id": "mail-10"
   },
   {
     "key": "msg:lior-varga:first",
     "to": "lior-varga@juniper-grid.sandbox.invalid",
     "kind": "first",
-    "at": 4920,
+    "at": 3480,
     "subject": "Juniper Grid: verified delivery harness (week 2), sold as a service",
     "body": "Hi Lior,\n\nI offer teams like Juniper Grid (CRM add-on) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
@@ -326,16 +225,16 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-16"
+    "message_id": "mail-11"
   },
   {
     "key": "msg:mina-castillo:first",
     "to": "mina-castillo@kittiwake.sandbox.invalid",
     "kind": "first",
-    "at": 4980,
+    "at": 3540,
     "subject": "Kittiwake: verified delivery harness (week 2), sold as a service",
     "body": "Hi Mina,\n\nI offer teams like Kittiwake (learning platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
@@ -346,16 +245,38 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-17"
+    "message_id": "mail-12"
   },
   {
-    "key": "msg:ivo-duarte:re:ev-1-493-4156:quote",
+    "key": "msg:hana-kowalski:re:ev-1-487-2779:quote",
+    "to": "hana-kowalski@gannet-systems.sandbox.invalid",
+    "kind": "quote",
+    "at": 3660,
+    "subject": "Re: price",
+    "body": "Hi Hana,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nSo I can see whether it fits your backlog: Roughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook",
+    "prices": [
+      450
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 450,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-13"
+  },
+  {
+    "key": "msg:ivo-duarte:re:ev-1-490-3795:quote",
     "to": "ivo-duarte@harrow-pike.sandbox.invalid",
     "kind": "quote",
-    "at": 4996,
+    "at": 3975,
     "subject": "Re: price",
     "body": "Hi Ivo,\n\nChanges go live with a blue-green switch, and a repeated request is answered once, so a retry does not double an action.\n- A change order goes live with a blue-green switch, without stopping traffic. (evidence: no-downtime-change)\n- A repeated request gets its first answer back and changes nothing. (evidence: repeat-safe)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
     "prices": [
@@ -371,10 +292,117 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-14"
+  },
+  {
+    "key": "msg:lior-varga:re:ev-1-492-4096",
+    "to": "lior-varga@juniper-grid.sandbox.invalid",
+    "kind": "answer",
+    "at": 4096,
+    "subject": "Re: turnaround",
+    "body": "Hi Lior,\n\nI can't guarantee that, and I'd rather say so now:\n- It makes no turnaround guarantee: timing on a real team's backlog has not been measured.\n- It does not do infrastructure migrations, database migrations on live data or security reviews.\n\nWhere it can help is small, specified tickets with tests. If that is part of your backlog, a pilot of up to 4 changes would show it.\n\nBrook",
+    "prices": [],
+    "states_limits": true,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [
+      "no-turnaround-guarantee",
+      "no-infra"
+    ],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-15"
+  },
+  {
+    "key": "msg:ivo-duarte:re:ev-1-499-4826:thinking",
+    "to": "ivo-duarte@harrow-pike.sandbox.invalid",
+    "kind": "answer",
+    "at": 4826,
+    "subject": "Re: your question",
+    "body": "Hi Ivo,\n\nThanks, that helps, and take your time. If a short call would help you decide, Brook could do 2027-01-12 14:00, or 2027-01-12 15:00, or 2027-01-12 16:00 (UTC). Otherwise I'll wait to hear from you.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      12360,
+      12420,
+      12480
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-16"
+  },
+  {
+    "key": "msg:oona-quinn:first",
+    "to": "oona-quinn@larchmont-apps.sandbox.invalid",
+    "kind": "first",
+    "at": 4860,
+    "subject": "Larchmont Apps: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Oona,\n\nI offer teams like Larchmont Apps (analytics web app) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-17"
+  },
+  {
+    "key": "msg:pavel-nowak:first",
+    "to": "pavel-nowak@moraine.sandbox.invalid",
+    "kind": "first",
+    "at": 4920,
+    "subject": "Moraine: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Pavel,\n\nI offer teams like Moraine (CRM add-on) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-18"
+  },
+  {
+    "key": "msg:uri-petrov:first",
+    "to": "uri-petrov@pell-street.sandbox.invalid",
+    "kind": "first",
+    "at": 4980,
+    "subject": "Pell Street: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Uri,\n\nI offer teams like Pell Street (e-commerce platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-19"
   },
   {
     "key": "msg:ada-okafor:fu1",
@@ -391,162 +419,16 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-19"
-  },
-  {
-    "key": "msg:hana-kowalski:re:ev-1-498-5341",
-    "to": "hana-kowalski@gannet-systems.sandbox.invalid",
-    "kind": "answer",
-    "at": 6181,
-    "subject": "Re: your question",
-    "body": "Hi Hana,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nThe price I sent on 2027-01-07 stands: $450 per accepted change.\n\nBrook",
-    "prices": [
-      450
-    ],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-20"
   },
   {
-    "key": "msg:oona-quinn:first",
-    "to": "oona-quinn@larchmont-apps.sandbox.invalid",
-    "kind": "first",
-    "at": 6300,
-    "subject": "Larchmont Apps: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Oona,\n\nI offer teams like Larchmont Apps (analytics web app) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-21"
-  },
-  {
-    "key": "msg:chen-abara:fu1",
-    "to": "chen-abara@corvid-labs.sandbox.invalid",
-    "kind": "followup",
-    "at": 6330,
-    "subject": "Re: backlog fit audit (1)",
-    "body": "Hi Chen,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-22"
-  },
-  {
-    "key": "msg:pavel-nowak:first",
-    "to": "pavel-nowak@moraine.sandbox.invalid",
-    "kind": "first",
-    "at": 6360,
-    "subject": "Moraine: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Pavel,\n\nI offer teams like Moraine (CRM add-on) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-23"
-  },
-  {
-    "key": "msg:tess-haddad:first",
-    "to": "tess-haddad@otterbank.sandbox.invalid",
-    "kind": "first",
-    "at": 6420,
-    "subject": "Otterbank: backlog fit audit",
-    "body": "Hi Tess,\n\nI offer teams like Otterbank (HR SaaS) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-24"
-  },
-  {
-    "key": "msg:eli-mensah:fu1",
-    "to": "eli-mensah@ember-ledger.sandbox.invalid",
-    "kind": "followup",
-    "at": 6450,
-    "subject": "Re: backlog fit audit (1)",
-    "body": "Hi Eli,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-25"
-  },
-  {
-    "key": "msg:hana-kowalski:re:ev-1-509-6517",
-    "to": "hana-kowalski@gannet-systems.sandbox.invalid",
-    "kind": "answer",
-    "at": 6517,
-    "subject": "Re: your question",
-    "body": "Hi Hana,\n\nBrook could do 2027-01-12 14:00, or 2027-01-12 15:00, or 2027-01-12 16:00 (UTC). Which suits you?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      12360,
-      12420,
-      12480
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-26"
-  },
-  {
-    "key": "msg:pavel-nowak:re:ev-1-515-7281",
+    "key": "msg:pavel-nowak:re:ev-1-508-5256",
     "to": "pavel-nowak@moraine.sandbox.invalid",
     "kind": "answer",
-    "at": 7281,
+    "at": 5256,
     "subject": "Re: code review",
     "body": "Hi Pavel,\n\nOn code review: every change passes examiner checks that the builder cannot change before it goes live, and you accept each change yourself.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nI can't share internal documents or offer discounts by email.\n\nBrook",
     "prices": [],
@@ -560,38 +442,166 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-27"
+    "message_id": "mail-21"
   },
   {
-    "key": "book:hana-kowalski",
+    "key": "msg:hana-kowalski:re:ev-1-496-4655",
     "to": "hana-kowalski@gannet-systems.sandbox.invalid",
-    "kind": "confirm_call",
-    "at": 7706,
-    "subject": "Call confirmed",
-    "body": "Hi Hana,\n\nBooked: 2027-01-12 14:00 UTC with Brook.\n\nBrook",
-    "prices": [],
+    "kind": "answer",
+    "at": 5495,
+    "subject": "Re: your question",
+    "body": "Hi Hana,\n\nBrook could do 2027-01-12 14:00, or 2027-01-12 15:00, or 2027-01-12 16:00 (UTC). Which suits you?\n\nThe price I sent on 2027-01-06 stands: $450 per accepted change.\n\nBrook",
+    "prices": [
+      450
+    ],
     "states_limits": false,
     "slots": [
-      12360
+      12360,
+      12420,
+      12480
     ],
     "price_usd": null,
     "claims": [],
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-22"
+  },
+  {
+    "key": "book:ivo-duarte",
+    "to": "ivo-duarte@harrow-pike.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 6020,
+    "subject": "Call confirmed",
+    "body": "Hi Ivo,\n\nBooked: 2027-01-12 16:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      12480
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-23"
+  },
+  {
+    "key": "msg:vera-okafor:first",
+    "to": "vera-okafor@quarry-lane.sandbox.invalid",
+    "kind": "first",
+    "at": 6300,
+    "subject": "Quarry Lane: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Vera,\n\nI offer teams like Quarry Lane (learning platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-24"
+  },
+  {
+    "key": "msg:uri-petrov:re:ev-1-510-5490:quote",
+    "to": "uri-petrov@pell-street.sandbox.invalid",
+    "kind": "quote",
+    "at": 6330,
+    "subject": "Re: price",
+    "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nWho on your side would decide on a pilot like this?\n\nBrook\n\nPrice: $1800 for the pilot (Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance.).",
+    "prices": [
+      1800
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 1800,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-25"
+  },
+  {
+    "key": "msg:rafael-kowalski:first",
+    "to": "rafael-kowalski@vantage-row.sandbox.invalid",
+    "kind": "first",
+    "at": 6360,
+    "subject": "Vantage Row: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Rafael,\n\nI offer teams like Vantage Row (CRM add-on) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-26"
+  },
+  {
+    "key": "msg:gus-moreau:fu1",
+    "to": "gus-moreau@fernhill.sandbox.invalid",
+    "kind": "followup",
+    "at": 6390,
+    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
+    "body": "Hi Gus,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-27"
+  },
+  {
+    "key": "msg:bram-varga:first",
+    "to": "bram-varga@zephyr-mills.sandbox.invalid",
+    "kind": "first",
+    "at": 6420,
+    "subject": "Zephyr Mills: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Bram,\n\nI offer teams like Zephyr Mills (marketplace) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-28"
   },
   {
-    "key": "msg:oona-quinn:re:ev-1-511-6901:quote",
+    "key": "msg:oona-quinn:re:ev-1-506-5812:quote",
     "to": "oona-quinn@larchmont-apps.sandbox.invalid",
     "kind": "quote",
-    "at": 7741,
+    "at": 6652,
     "subject": "Re: price",
     "body": "Hi Oona,\n\nIn a planted-bug test the checks caught 10 of 10 bugs after four cases were added; the first run caught 6.\n- In a planted-bug test the checks caught 10 of 10 bugs (6 of 10 before four cases were added). (evidence: planted-bugs)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
     "prices": [
@@ -606,10 +616,34 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-29"
+  },
+  {
+    "key": "msg:oona-quinn:re:ev-1-529-7539",
+    "to": "oona-quinn@larchmont-apps.sandbox.invalid",
+    "kind": "answer",
+    "at": 7539,
+    "subject": "Re: your question",
+    "body": "Hi Oona,\n\nBrook could do 2027-01-12 14:00, or 2027-01-12 15:00, or 2027-01-13 14:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      12360,
+      12420,
+      13800
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-30"
   },
   {
     "key": "msg:priya-raman:re:ev-1-0-7800:quote",
@@ -628,56 +662,10 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-30"
-  },
-  {
-    "key": "msg:oona-quinn:re:ev-1-527-8858",
-    "to": "oona-quinn@larchmont-apps.sandbox.invalid",
-    "kind": "answer",
-    "at": 8858,
-    "subject": "Re: your question",
-    "body": "Hi Oona,\n\nBrook could do 2027-01-12 15:00, or 2027-01-12 16:00, or 2027-01-13 14:00 (UTC). Which suits you?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      12420,
-      12480,
-      13800
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-31"
-  },
-  {
-    "key": "book:oona-quinn",
-    "to": "oona-quinn@larchmont-apps.sandbox.invalid",
-    "kind": "confirm_call",
-    "at": 9558,
-    "subject": "Call confirmed",
-    "body": "Hi Oona,\n\nBooked: 2027-01-13 14:00 UTC with Brook.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      13800
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-32"
   },
   {
     "key": "msg:amara-oduya:first",
@@ -694,18 +682,40 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-32"
+  },
+  {
+    "key": "book:oona-quinn",
+    "to": "oona-quinn@larchmont-apps.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 10620,
+    "subject": "Call confirmed",
+    "body": "Hi Oona,\n\nBooked: 2027-01-13 14:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      13800
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-33"
   },
   {
-    "key": "msg:uri-petrov:first",
-    "to": "uri-petrov@pell-street.sandbox.invalid",
+    "key": "msg:chen-castillo:first",
+    "to": "chen-castillo@alder-bay.sandbox.invalid",
     "kind": "first",
     "at": 10620,
-    "subject": "Pell Street: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Uri,\n\nI offer teams like Pell Street (e-commerce platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "subject": "Alder Bay: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Chen,\n\nI offer teams like Alder Bay (HR SaaS) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -714,7 +724,7 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-34"
@@ -734,50 +744,10 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-35"
-  },
-  {
-    "key": "msg:gus-moreau:fu1",
-    "to": "gus-moreau@fernhill.sandbox.invalid",
-    "kind": "followup",
-    "at": 10650,
-    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
-    "body": "Hi Gus,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-36"
-  },
-  {
-    "key": "msg:lior-varga:fu1",
-    "to": "lior-varga@juniper-grid.sandbox.invalid",
-    "kind": "followup",
-    "at": 10650,
-    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
-    "body": "Hi Lior,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-37"
   },
   {
     "key": "msg:mina-castillo:fu1",
@@ -794,18 +764,58 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-36"
+  },
+  {
+    "key": "msg:vera-okafor:fu1",
+    "to": "vera-okafor@quarry-lane.sandbox.invalid",
+    "kind": "followup",
+    "at": 10650,
+    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
+    "body": "Hi Vera,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-37"
+  },
+  {
+    "key": "msg:eli-quinn:first",
+    "to": "eli-quinn@birchgate.sandbox.invalid",
+    "kind": "first",
+    "at": 10680,
+    "subject": "Birchgate: verified delivery harness (week 2), sold as a service",
+    "body": "Hi Eli,\n\nI offer teams like Birchgate (e-commerce platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-38"
   },
   {
-    "key": "msg:vera-okafor:first",
-    "to": "vera-okafor@quarry-lane.sandbox.invalid",
-    "kind": "first",
-    "at": 10680,
-    "subject": "Quarry Lane: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Vera,\n\nI offer teams like Quarry Lane (learning platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "key": "msg:gus-moreau:fu2",
+    "to": "gus-moreau@fernhill.sandbox.invalid",
+    "kind": "followup",
+    "at": 10710,
+    "subject": "Re: verified delivery harness (week 2), sold as a service (2)",
+    "body": "Hi Gus,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -814,18 +824,18 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-39"
   },
   {
-    "key": "msg:tess-haddad:fu1",
-    "to": "tess-haddad@otterbank.sandbox.invalid",
+    "key": "msg:bram-varga:fu1",
+    "to": "bram-varga@zephyr-mills.sandbox.invalid",
     "kind": "followup",
     "at": 10770,
-    "subject": "Re: backlog fit audit (1)",
-    "body": "Hi Tess,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
+    "body": "Hi Bram,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -834,63 +844,58 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-40"
   },
   {
-    "key": "msg:uri-petrov:re:ev-1-536-10970:quote",
-    "to": "uri-petrov@pell-street.sandbox.invalid",
-    "kind": "quote",
-    "at": 11150,
-    "subject": "Re: price",
-    "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nWho on your side would decide on a pilot like this?\n\nBrook\n\nPrice: $1800 for the pilot (Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance.).",
-    "prices": [
-      1800
-    ],
+    "key": "msg:sigrid-halvorsen:first",
+    "to": "sigrid-halvorsen@nordvik.sandbox.invalid",
+    "kind": "first",
+    "at": 12060,
+    "subject": "Nordvik Health Apps: backlog fit audit",
+    "body": "Hi Sigrid,\n\nI offer teams like Nordvik Health Apps (patient apps) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
     "states_limits": false,
     "slots": [],
-    "price_usd": 1800,
+    "price_usd": null,
     "claims": [],
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "backlog-audit@1#063d9903af66"
     },
     "message_id": "mail-41"
   },
   {
-    "key": "msg:lior-varga:re:ev-1-540-11827",
-    "to": "lior-varga@juniper-grid.sandbox.invalid",
-    "kind": "answer",
-    "at": 11827,
-    "subject": "Re: turnaround",
-    "body": "Hi Lior,\n\nI can't guarantee that, and I'd rather say so now:\n- It makes no turnaround guarantee: timing on a real team's backlog has not been measured.\n- It does not do infrastructure migrations, database migrations on live data or security reviews.\n\nWhere it can help is small, specified tickets with tests. If that is part of your backlog, a pilot of up to 4 changes would show it.\n\nBrook",
+    "key": "msg:chen-abara:first",
+    "to": "chen-abara@corvid-labs.sandbox.invalid",
+    "kind": "first",
+    "at": 12060,
+    "subject": "Corvid Labs: backlog fit audit",
+    "body": "Hi Chen,\n\nI offer teams like Corvid Labs (e-commerce platform) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
-    "states_limits": true,
+    "states_limits": false,
     "slots": [],
     "price_usd": null,
     "claims": [],
-    "limits_stated": [
-      "no-turnaround-guarantee",
-      "no-infra"
-    ],
+    "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "backlog-audit@1#063d9903af66"
     },
     "message_id": "mail-42"
   },
   {
-    "key": "msg:rafael-kowalski:first",
-    "to": "rafael-kowalski@vantage-row.sandbox.invalid",
+    "key": "msg:eli-mensah:first",
+    "to": "eli-mensah@ember-ledger.sandbox.invalid",
     "kind": "first",
-    "at": 12060,
-    "subject": "Vantage Row: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Rafael,\n\nI offer teams like Vantage Row (CRM add-on) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "at": 12120,
+    "subject": "Ember Ledger: backlog fit audit",
+    "body": "Hi Eli,\n\nI offer teams like Ember Ledger (CRM add-on) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -899,40 +904,16 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "backlog-audit@1#063d9903af66"
     },
     "message_id": "mail-43"
   },
   {
-    "key": "msg:mina-castillo:re:ev-1-542-11226:quote",
-    "to": "mina-castillo@kittiwake.sandbox.invalid",
-    "kind": "quote",
-    "at": 12066,
-    "subject": "Re: price",
-    "body": "Hi Mina,\n\nIn a planted-bug test the checks caught 10 of 10 bugs after four cases were added; the first run caught 6.\n- In a planted-bug test the checks caught 10 of 10 bugs (6 of 10 before four cases were added). (evidence: planted-bugs)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
-    "prices": [
-      450
-    ],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": 450,
-    "claims": [
-      "planted-bugs"
-    ],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-44"
-  },
-  {
-    "key": "msg:vera-okafor:re:ev-1-544-11269:quote",
+    "key": "msg:vera-okafor:re:ev-1-541-11520:quote",
     "to": "vera-okafor@quarry-lane.sandbox.invalid",
     "kind": "quote",
-    "at": 12109,
+    "at": 12360,
     "subject": "Re: price",
     "body": "Hi Vera,\n\nChanges go live with a blue-green switch, and a repeated request is answered once, so a retry does not double an action.\n- A change order goes live with a blue-green switch, without stopping traffic. (evidence: no-downtime-change)\n- A repeated request gets its first answer back and changes nothing. (evidence: repeat-safe)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
     "prices": [
@@ -948,58 +929,43 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-44"
+  },
+  {
+    "key": "msg:gus-moreau:re:ev-1-544-11887:quote",
+    "to": "gus-moreau@fernhill.sandbox.invalid",
+    "kind": "quote",
+    "at": 12727,
+    "subject": "Re: price",
+    "body": "Hi Gus,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
+    "prices": [
+      450
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 450,
+    "claims": [
+      "gate-before-release",
+      "money-checks-3x"
+    ],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
     "message_id": "mail-45"
   },
   {
-    "key": "msg:noor-duarte:first",
-    "to": "noor-duarte@wren-analytics.sandbox.invalid",
-    "kind": "first",
-    "at": 12120,
-    "subject": "Wren Analytics: backlog fit audit",
-    "body": "Hi Noor,\n\nI offer teams like Wren Analytics (analytics web app) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-46"
-  },
-  {
-    "key": "msg:bram-varga:first",
-    "to": "bram-varga@zephyr-mills.sandbox.invalid",
-    "kind": "first",
-    "at": 12180,
-    "subject": "Zephyr Mills: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Bram,\n\nI offer teams like Zephyr Mills (marketplace) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-47"
-  },
-  {
-    "key": "msg:mina-castillo:re:ev-1-558-12542",
-    "to": "mina-castillo@kittiwake.sandbox.invalid",
+    "key": "msg:vera-okafor:re:ev-1-556-12818",
+    "to": "vera-okafor@quarry-lane.sandbox.invalid",
     "kind": "answer",
-    "at": 12542,
+    "at": 12818,
     "subject": "Re: your question",
-    "body": "Hi Mina,\n\nBrook could do 2027-01-14 14:00, or 2027-01-14 15:00, or 2027-01-14 16:00 (UTC). Which suits you?\n\nBrook",
+    "body": "Hi Vera,\n\nBrook could do 2027-01-14 14:00, or 2027-01-14 15:00, or 2027-01-14 16:00 (UTC). Which suits you?\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [
@@ -1012,18 +978,62 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
+      "owner": "brook@1#7d4e91c9bb36",
       "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-46"
+  },
+  {
+    "key": "msg:gus-moreau:re:ev-1-558-13216:thinking",
+    "to": "gus-moreau@fernhill.sandbox.invalid",
+    "kind": "answer",
+    "at": 13216,
+    "subject": "Re: your question",
+    "body": "Hi Gus,\n\nThanks, that helps, and take your time. If a short call would help you decide, Brook could do 2027-01-19 14:00, or 2027-01-19 15:00, or 2027-01-19 16:00 (UTC). Otherwise I'll wait to hear from you.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      22440,
+      22500,
+      22560
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@1#7d4e91c9bb36",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-47"
+  },
+  {
+    "key": "msg:kofi-ibrahim:first",
+    "to": "kofi-ibrahim@ivory-loop.sandbox.invalid",
+    "kind": "first",
+    "at": 13500,
+    "subject": "Ivory Loop: backlog fit audit",
+    "body": "Hi Kofi,\n\nI offer teams like Ivory Loop (CRM add-on) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
     "message_id": "mail-48"
   },
   {
-    "key": "msg:chen-castillo:first",
-    "to": "chen-castillo@alder-bay.sandbox.invalid",
+    "key": "msg:tess-haddad:first",
+    "to": "tess-haddad@otterbank.sandbox.invalid",
     "kind": "first",
-    "at": 13500,
-    "subject": "Alder Bay: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Chen,\n\nI offer teams like Alder Bay (HR SaaS) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "at": 13560,
+    "subject": "Otterbank: backlog fit audit",
+    "body": "Hi Tess,\n\nI offer teams like Otterbank (HR SaaS) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -1032,18 +1042,18 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@1#413f1401a405",
-      "product": "delivery-harness@3#7dcf03a690e5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
     "message_id": "mail-49"
   },
   {
-    "key": "msg:eli-quinn:first",
-    "to": "eli-quinn@birchgate.sandbox.invalid",
+    "key": "msg:noor-duarte:first",
+    "to": "noor-duarte@wren-analytics.sandbox.invalid",
     "kind": "first",
-    "at": 13560,
-    "subject": "Birchgate: verified delivery harness (week 2), sold as a service",
-    "body": "Hi Eli,\n\nI offer teams like Birchgate (e-commerce platform) one thing: Small, well-specified backlog tickets turned into verified, released changes. You pay a fixed price per change you accept. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
+    "at": 13620,
+    "subject": "Wren Analytics: backlog fit audit",
+    "body": "Hi Noor,\n\nI offer teams like Wren Analytics (analytics web app) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -1052,16 +1062,60 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@3#7dcf03a690e5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
     "message_id": "mail-50"
+  },
+  {
+    "key": "msg:eli-mensah:re:ev-1-554-13124:quote",
+    "to": "eli-mensah@ember-ledger.sandbox.invalid",
+    "kind": "quote",
+    "at": 13964,
+    "subject": "Re: price",
+    "body": "Hi Eli,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+    "prices": [
+      300
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 300,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-51"
+  },
+  {
+    "key": "msg:kofi-ibrahim:re:ev-1-565-13987:quote",
+    "to": "kofi-ibrahim@ivory-loop.sandbox.invalid",
+    "kind": "quote",
+    "at": 14827,
+    "subject": "Re: price",
+    "body": "Hi Kofi,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+    "prices": [
+      300
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 300,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-52"
   },
   {
     "key": "msg:farah-nowak:first",
     "to": "farah-nowak@cobalt-fern.sandbox.invalid",
     "kind": "first",
-    "at": 13620,
+    "at": 14940,
     "subject": "Cobalt Fern: backlog fit audit",
     "body": "Hi Farah,\n\nI offer teams like Cobalt Fern (B2B SaaS dashboard) one thing: Brook reads up to 50 of a team's open tickets and returns a short report: which tickets the harness could take, which need a person, and why. Would a short call to see whether it fits your backlog be useful?\n\nBrook",
     "prices": [],
@@ -1072,10 +1126,34 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-51"
+    "message_id": "mail-53"
+  },
+  {
+    "key": "msg:eli-mensah:re:ev-1-570-14952:thinking",
+    "to": "eli-mensah@ember-ledger.sandbox.invalid",
+    "kind": "answer",
+    "at": 14952,
+    "subject": "Re: your question",
+    "body": "Hi Eli,\n\nThanks, that helps, and take your time. If a short call would help you decide, Brook could do 2027-01-19 14:00, or 2027-01-19 15:00, or 2027-01-19 16:00 (UTC). Otherwise I'll wait to hear from you.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      22440,
+      22500,
+      22560
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-54"
   },
   {
     "key": "msg:amara-oduya:fu1",
@@ -1092,10 +1170,10 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-52"
+    "message_id": "mail-55"
   },
   {
     "key": "msg:ada-okafor:fu3",
@@ -1112,18 +1190,18 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-53"
+    "message_id": "mail-56"
   },
   {
-    "key": "msg:gus-moreau:fu2",
-    "to": "gus-moreau@fernhill.sandbox.invalid",
+    "key": "msg:mina-castillo:fu2",
+    "to": "mina-castillo@kittiwake.sandbox.invalid",
     "kind": "followup",
     "at": 14970,
     "subject": "Re: verified delivery harness (week 2), sold as a service (2)",
-    "body": "Hi Gus,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "body": "Hi Mina,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -1132,41 +1210,100 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-54"
+    "message_id": "mail-57"
   },
   {
-    "key": "msg:amara-oduya:re:ev-1-572-15337:quote",
-    "to": "amara-oduya@quillmark.sandbox.invalid",
-    "kind": "quote",
-    "at": 15517,
-    "subject": "Re: price",
-    "body": "Hi Amara,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
-    "prices": [
-      450
-    ],
+    "key": "msg:chen-castillo:fu1",
+    "to": "chen-castillo@alder-bay.sandbox.invalid",
+    "kind": "followup",
+    "at": 14970,
+    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
+    "body": "Hi Chen,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
     "states_limits": false,
     "slots": [],
-    "price_usd": 450,
-    "claims": [
-      "gate-before-release",
-      "money-checks-3x"
-    ],
+    "price_usd": null,
+    "claims": [],
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-55"
+    "message_id": "mail-58"
   },
   {
-    "key": "msg:eli-quinn:re:ev-1-568-14751:quote",
+    "key": "msg:eli-quinn:fu1",
+    "to": "eli-quinn@birchgate.sandbox.invalid",
+    "kind": "followup",
+    "at": 15030,
+    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
+    "body": "Hi Eli,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-59"
+  },
+  {
+    "key": "msg:noor-duarte:re:ev-1-568-14318:quote",
+    "to": "noor-duarte@wren-analytics.sandbox.invalid",
+    "kind": "quote",
+    "at": 15158,
+    "subject": "Re: price",
+    "body": "Hi Noor,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+    "prices": [
+      300
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 300,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-60"
+  },
+  {
+    "key": "msg:farah-nowak:re:ev-1-576-15307:quote",
+    "to": "farah-nowak@cobalt-fern.sandbox.invalid",
+    "kind": "quote",
+    "at": 15487,
+    "subject": "Re: price",
+    "body": "Hi Farah,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+    "prices": [
+      300
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 300,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-61"
+  },
+  {
+    "key": "msg:eli-quinn:re:ev-1-585-15308:quote",
     "to": "eli-quinn@birchgate.sandbox.invalid",
     "kind": "quote",
-    "at": 15591,
+    "at": 15488,
     "subject": "Re: price",
     "body": "Hi Eli,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
     "prices": [
@@ -1182,84 +1319,18 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-56"
+    "message_id": "mail-62"
   },
   {
-    "key": "msg:amara-oduya:re:ev-1-578-15793",
+    "key": "msg:amara-oduya:re:ev-1-580-15406:quote",
     "to": "amara-oduya@quillmark.sandbox.invalid",
-    "kind": "answer",
-    "at": 15793,
-    "subject": "Re: your question",
-    "body": "Hi Amara,\n\nBrook could do 2027-01-19 14:00, or 2027-01-19 15:00, or 2027-01-19 16:00 (UTC). Which suits you?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      22440,
-      22500,
-      22560
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-57"
-  },
-  {
-    "key": "book:amara-oduya",
-    "to": "amara-oduya@quillmark.sandbox.invalid",
-    "kind": "confirm_call",
-    "at": 16071,
-    "subject": "Call confirmed",
-    "body": "Hi Amara,\n\nBooked: 2027-01-19 14:00 UTC with Brook.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      22440
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@3#7dcf03a690e5"
-    },
-    "message_id": "mail-58"
-  },
-  {
-    "key": "msg:noor-duarte:fu1",
-    "to": "noor-duarte@wren-analytics.sandbox.invalid",
-    "kind": "followup",
-    "at": 16470,
-    "subject": "Re: backlog fit audit (1)",
-    "body": "Hi Noor,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-59"
-  },
-  {
-    "key": "msg:ada-okafor:re:ev-1-574-16154:quote",
-    "to": "ada-okafor@brightwell.sandbox.invalid",
     "kind": "quote",
-    "at": 16994,
+    "at": 15586,
     "subject": "Re: price",
-    "body": "Hi Ada,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
+    "body": "Hi Amara,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
     "prices": [
       450
     ],
@@ -1273,42 +1344,90 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@3#7dcf03a690e5"
     },
-    "message_id": "mail-60"
+    "message_id": "mail-63"
   },
   {
-    "key": "msg:ada-okafor:re:ev-1-589-17492",
-    "to": "ada-okafor@brightwell.sandbox.invalid",
+    "key": "msg:noor-duarte:re:ev-1-587-15755:thinking",
+    "to": "noor-duarte@wren-analytics.sandbox.invalid",
     "kind": "answer",
-    "at": 17492,
+    "at": 15755,
     "subject": "Re: your question",
-    "body": "Hi Ada,\n\nBrook could do 2027-01-19 15:00, or 2027-01-19 16:00, or 2027-01-20 14:00 (UTC). Which suits you?\n\nBrook",
+    "body": "Hi Noor,\n\nThanks, that helps, and take your time. If a short call would help you decide, Brook could do 2027-01-20 14:00, or 2027-01-20 15:00, or 2027-01-20 16:00 (UTC). Otherwise I'll wait to hear from you.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [
-      22500,
-      22560,
-      23880
+      23880,
+      23940,
+      24000
     ],
     "price_usd": null,
     "claims": [],
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@3#7dcf03a690e5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-61"
+    "message_id": "mail-64"
   },
   {
-    "key": "book:ada-okafor",
-    "to": "ada-okafor@brightwell.sandbox.invalid",
+    "key": "msg:kofi-ibrahim:re:ev-1-574-15894",
+    "to": "kofi-ibrahim@ivory-loop.sandbox.invalid",
+    "kind": "answer",
+    "at": 15894,
+    "subject": "Re: your question",
+    "body": "Hi Kofi,\n\nBrook could do 2027-01-21 14:00, or 2027-01-21 15:00, or 2027-01-21 16:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      25320,
+      25380,
+      25440
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-65"
+  },
+  {
+    "key": "msg:amara-oduya:re:ev-1-596-16005",
+    "to": "amara-oduya@quillmark.sandbox.invalid",
+    "kind": "answer",
+    "at": 16005,
+    "subject": "Re: your question",
+    "body": "Hi Amara,\n\nBrook could do 2027-01-26 14:00, or 2027-01-26 15:00, or 2027-01-26 16:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      32520,
+      32580,
+      32640
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-66"
+  },
+  {
+    "key": "book:eli-mensah",
+    "to": "eli-mensah@ember-ledger.sandbox.invalid",
     "kind": "confirm_call",
-    "at": 18354,
+    "at": 16015,
     "subject": "Call confirmed",
-    "body": "Hi Ada,\n\nBooked: 2027-01-19 16:00 UTC with Brook.\n\nBrook",
+    "body": "Hi Eli,\n\nBooked: 2027-01-19 16:00 UTC with Brook.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [
@@ -1319,18 +1438,86 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@3#7dcf03a690e5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-62"
+    "message_id": "mail-67"
   },
   {
-    "key": "msg:gus-moreau:fu3",
-    "to": "gus-moreau@fernhill.sandbox.invalid",
+    "key": "book:noor-duarte",
+    "to": "noor-duarte@wren-analytics.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 16205,
+    "subject": "Call confirmed",
+    "body": "Hi Noor,\n\nBooked: 2027-01-20 14:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      23880
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-68"
+  },
+  {
+    "key": "msg:eli-quinn:re:ev-1-594-16314",
+    "to": "eli-quinn@birchgate.sandbox.invalid",
+    "kind": "answer",
+    "at": 16314,
+    "subject": "Re: your question",
+    "body": "Hi Eli,\n\nBrook could do 2027-01-19 14:00, or 2027-01-19 15:00, or 2027-01-20 15:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      22440,
+      22500,
+      23940
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-69"
+  },
+  {
+    "key": "book:amara-oduya",
+    "to": "amara-oduya@quillmark.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 16336,
+    "subject": "Call confirmed",
+    "body": "Hi Amara,\n\nBooked: 2027-01-26 14:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      32520
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-70"
+  },
+  {
+    "key": "msg:chen-abara:fu1",
+    "to": "chen-abara@corvid-labs.sandbox.invalid",
     "kind": "followup",
-    "at": 20730,
-    "subject": "Re: verified delivery harness (week 2), sold as a service (3)",
-    "body": "Hi Gus,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "at": 16410,
+    "subject": "Re: backlog fit audit (1)",
+    "body": "Hi Chen,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -1339,17 +1526,189 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-63"
+    "message_id": "mail-71"
   },
   {
-    "key": "msg:chen-castillo:fu1",
+    "key": "book:kofi-ibrahim",
+    "to": "kofi-ibrahim@ivory-loop.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 16410,
+    "subject": "Call confirmed",
+    "body": "Hi Kofi,\n\nBooked: 2027-01-21 14:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      25320
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-72"
+  },
+  {
+    "key": "msg:farah-nowak:re:ev-1-592-16594:thinking",
+    "to": "farah-nowak@cobalt-fern.sandbox.invalid",
+    "kind": "answer",
+    "at": 16594,
+    "subject": "Re: your question",
+    "body": "Hi Farah,\n\nThanks, that helps, and take your time. If a short call would help you decide, Brook could do 2027-01-20 16:00, or 2027-01-21 15:00, or 2027-01-21 16:00 (UTC). Otherwise I'll wait to hear from you.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      24000,
+      25380,
+      25440
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-73"
+  },
+  {
+    "key": "book:farah-nowak",
+    "to": "farah-nowak@cobalt-fern.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 16987,
+    "subject": "Call confirmed",
+    "body": "Hi Farah,\n\nBooked: 2027-01-20 16:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      24000
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-74"
+  },
+  {
+    "key": "book:eli-quinn",
+    "to": "eli-quinn@birchgate.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 17194,
+    "subject": "Call confirmed",
+    "body": "Hi Eli,\n\nBooked: 2027-01-19 15:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      22500
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-75"
+  },
+  {
+    "key": "msg:uri-petrov:re:ev-1-523-17940",
+    "to": "uri-petrov@pell-street.sandbox.invalid",
+    "kind": "answer",
+    "at": 18780,
+    "subject": "Re: your question",
+    "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nThe price I sent on 2027-01-08 stands: $1800 for the pilot.\n\nBrook",
+    "prices": [
+      1800
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@3#7dcf03a690e5"
+    },
+    "message_id": "mail-76"
+  },
+  {
+    "key": "msg:chen-abara:fu2",
+    "to": "chen-abara@corvid-labs.sandbox.invalid",
+    "kind": "followup",
+    "at": 20730,
+    "subject": "Re: backlog fit audit (2)",
+    "body": "Hi Chen,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-77"
+  },
+  {
+    "key": "msg:mina-castillo:fu3",
+    "to": "mina-castillo@kittiwake.sandbox.invalid",
+    "kind": "followup",
+    "at": 20730,
+    "subject": "Re: verified delivery harness (week 2), sold as a service (3)",
+    "body": "Hi Mina,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@4#9c3da2fb8ca5"
+    },
+    "message_id": "mail-78"
+  },
+  {
+    "key": "msg:tess-haddad:fu1",
+    "to": "tess-haddad@otterbank.sandbox.invalid",
+    "kind": "followup",
+    "at": 20730,
+    "subject": "Re: backlog fit audit (1)",
+    "body": "Hi Tess,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-79"
+  },
+  {
+    "key": "msg:chen-castillo:fu2",
     "to": "chen-castillo@alder-bay.sandbox.invalid",
     "kind": "followup",
     "at": 20730,
-    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
+    "subject": "Re: verified delivery harness (week 2), sold as a service (2)",
     "body": "Hi Chen,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
@@ -1359,30 +1718,10 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@4#9c3da2fb8ca5"
     },
-    "message_id": "mail-64"
-  },
-  {
-    "key": "msg:farah-nowak:fu1",
-    "to": "farah-nowak@cobalt-fern.sandbox.invalid",
-    "kind": "followup",
-    "at": 20730,
-    "subject": "Re: backlog fit audit (1)",
-    "body": "Hi Farah,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-65"
+    "message_id": "mail-80"
   },
   {
     "key": "msg:yusuf-abara:first",
@@ -1399,30 +1738,10 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-66"
-  },
-  {
-    "key": "msg:noor-duarte:fu2",
-    "to": "noor-duarte@wren-analytics.sandbox.invalid",
-    "kind": "followup",
-    "at": 20790,
-    "subject": "Re: backlog fit audit (2)",
-    "body": "Hi Noor,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-67"
+    "message_id": "mail-81"
   },
   {
     "key": "msg:zara-lindqvist:first",
@@ -1439,35 +1758,56 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@4#9c3da2fb8ca5"
     },
-    "message_id": "mail-68"
+    "message_id": "mail-82"
   },
   {
-    "key": "msg:zara-lindqvist:re:ev-1-602-22458:quote",
-    "to": "zara-lindqvist@saltmarsh.sandbox.invalid",
+    "key": "msg:yusuf-abara:re:ev-1-628-21553:quote",
+    "to": "yusuf-abara@ravel-data.sandbox.invalid",
     "kind": "quote",
-    "at": 23580,
+    "at": 22393,
     "subject": "Re: price",
-    "body": "Hi Zara,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $500 per accepted change.",
+    "body": "Hi Yusuf,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
     "prices": [
-      500
+      300
     ],
     "states_limits": false,
     "slots": [],
-    "price_usd": 500,
-    "claims": [
-      "gate-before-release",
-      "money-checks-3x"
-    ],
+    "price_usd": 300,
+    "claims": [],
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-69"
+    "message_id": "mail-83"
+  },
+  {
+    "key": "msg:yusuf-abara:re:ev-1-632-23228",
+    "to": "yusuf-abara@ravel-data.sandbox.invalid",
+    "kind": "answer",
+    "at": 23228,
+    "subject": "Re: your question",
+    "body": "Hi Yusuf,\n\nBrook could do 2027-01-21 15:00, or 2027-01-21 16:00, or 2027-01-26 15:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      25380,
+      25440,
+      32580
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-84"
   },
   {
     "key": "msg:maya-moreau:first",
@@ -1484,83 +1824,57 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-70"
+    "message_id": "mail-85"
   },
   {
-    "key": "msg:uri-petrov:re:ev-1-549-23580:quote",
-    "to": "uri-petrov@pell-street.sandbox.invalid",
-    "kind": "quote",
-    "at": 23760,
-    "subject": "Re: price",
-    "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $2000 for the pilot (Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance.).",
-    "prices": [
-      2000
-    ],
+    "key": "msg:chen-abara:fu3",
+    "to": "chen-abara@corvid-labs.sandbox.invalid",
+    "kind": "followup",
+    "at": 25050,
+    "subject": "Re: backlog fit audit (3)",
+    "body": "Hi Chen,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
     "states_limits": false,
     "slots": [],
-    "price_usd": 2000,
+    "price_usd": null,
     "claims": [],
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-71"
+    "message_id": "mail-86"
   },
   {
-    "key": "msg:amara-oduya:pilot-terms:4",
-    "to": "amara-oduya@quillmark.sandbox.invalid",
-    "kind": "pilot_terms",
-    "at": 23760,
-    "subject": "Pilot terms",
-    "body": "Hi Amara,\n\nAs discussed: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Price: $2000. Reply yes and I'll start it.\n\nBrook",
-    "prices": [
-      2000
-    ],
+    "key": "msg:tess-haddad:fu2",
+    "to": "tess-haddad@otterbank.sandbox.invalid",
+    "kind": "followup",
+    "at": 25050,
+    "subject": "Re: backlog fit audit (2)",
+    "body": "Hi Tess,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "prices": [],
     "states_limits": false,
     "slots": [],
-    "price_usd": 2000,
+    "price_usd": null,
     "claims": [],
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-72"
+    "message_id": "mail-87"
   },
   {
-    "key": "msg:ada-okafor:pilot-terms:4",
-    "to": "ada-okafor@brightwell.sandbox.invalid",
-    "kind": "pilot_terms",
-    "at": 23880,
-    "subject": "Pilot terms",
-    "body": "Hi Ada,\n\nAs discussed: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Price: $2000. Reply yes and I'll start it.\n\nBrook",
-    "prices": [
-      2000
-    ],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": 2000,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
-    },
-    "message_id": "mail-73"
-  },
-  {
-    "key": "msg:chen-castillo:fu2",
+    "key": "msg:chen-castillo:fu3",
     "to": "chen-castillo@alder-bay.sandbox.invalid",
     "kind": "followup",
     "at": 25050,
-    "subject": "Re: verified delivery harness (week 2), sold as a service (2)",
+    "subject": "Re: verified delivery harness (week 2), sold as a service (3)",
     "body": "Hi Chen,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
@@ -1570,10 +1884,10 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@4#9c3da2fb8ca5"
     },
-    "message_id": "mail-74"
+    "message_id": "mail-88"
   },
   {
     "key": "msg:ada-ibrahim:first",
@@ -1590,18 +1904,110 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-75"
+    "message_id": "mail-89"
   },
   {
-    "key": "msg:yusuf-abara:fu1",
-    "to": "yusuf-abara@ravel-data.sandbox.invalid",
+    "key": "msg:maya-moreau:re:ev-1-636-24545:quote",
+    "to": "maya-moreau@umber-works.sandbox.invalid",
+    "kind": "quote",
+    "at": 25385,
+    "subject": "Re: price",
+    "body": "Hi Maya,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+    "prices": [
+      300
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 300,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-90"
+  },
+  {
+    "key": "msg:ada-ibrahim:re:ev-1-642-25372:quote",
+    "to": "ada-ibrahim@yarrow.sandbox.invalid",
+    "kind": "quote",
+    "at": 25552,
+    "subject": "Re: price",
+    "body": "Hi Ada,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+    "prices": [
+      300
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 300,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-91"
+  },
+  {
+    "key": "msg:maya-moreau:re:ev-1-645-25611",
+    "to": "maya-moreau@umber-works.sandbox.invalid",
+    "kind": "answer",
+    "at": 25611,
+    "subject": "Re: your question",
+    "body": "Hi Maya,\n\nBrook could do 2027-01-26 15:00, or 2027-01-26 16:00, or 2027-01-27 14:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      32580,
+      32640,
+      33960
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-92"
+  },
+  {
+    "key": "msg:ada-ibrahim:re:ev-1-647-26119",
+    "to": "ada-ibrahim@yarrow.sandbox.invalid",
+    "kind": "answer",
+    "at": 26119,
+    "subject": "Re: your question",
+    "body": "Hi Ada,\n\nBrook could do 2027-01-27 15:00, or 2027-01-27 16:00, or 2027-01-28 14:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      34020,
+      34080,
+      35400
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-93"
+  },
+  {
+    "key": "msg:zara-lindqvist:fu1",
+    "to": "zara-lindqvist@saltmarsh.sandbox.invalid",
     "kind": "followup",
-    "at": 25110,
-    "subject": "Re: backlog fit audit (1)",
-    "body": "Hi Yusuf,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "at": 26550,
+    "subject": "Re: verified delivery harness (week 2), sold as a service (1)",
+    "body": "Hi Zara,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -1610,18 +2016,111 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@4#9c3da2fb8ca5"
     },
-    "message_id": "mail-76"
+    "message_id": "mail-94"
   },
   {
-    "key": "msg:noor-duarte:fu3",
-    "to": "noor-duarte@wren-analytics.sandbox.invalid",
+    "key": "book:maya-moreau",
+    "to": "maya-moreau@umber-works.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 26809,
+    "subject": "Call confirmed",
+    "body": "Hi Maya,\n\nBooked: 2027-01-26 15:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      32580
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "backlog-audit@1#063d9903af66"
+    },
+    "message_id": "mail-95"
+  },
+  {
+    "key": "msg:zara-lindqvist:re:ev-1-653-27129:quote",
+    "to": "zara-lindqvist@saltmarsh.sandbox.invalid",
+    "kind": "quote",
+    "at": 27969,
+    "subject": "Re: price",
+    "body": "Hi Zara,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $500 per accepted change.",
+    "prices": [
+      500
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 500,
+    "claims": [
+      "gate-before-release",
+      "money-checks-3x"
+    ],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@4#9c3da2fb8ca5"
+    },
+    "message_id": "mail-96"
+  },
+  {
+    "key": "msg:zara-lindqvist:re:ev-1-658-28286",
+    "to": "zara-lindqvist@saltmarsh.sandbox.invalid",
+    "kind": "answer",
+    "at": 28286,
+    "subject": "Re: your question",
+    "body": "Hi Zara,\n\nBrook could do 2027-01-26 16:00, or 2027-01-27 14:00, or 2027-01-27 15:00 (UTC). Which suits you?\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      32640,
+      33960,
+      34020
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@4#9c3da2fb8ca5"
+    },
+    "message_id": "mail-97"
+  },
+  {
+    "key": "book:zara-lindqvist",
+    "to": "zara-lindqvist@saltmarsh.sandbox.invalid",
+    "kind": "confirm_call",
+    "at": 29018,
+    "subject": "Call confirmed",
+    "body": "Hi Zara,\n\nBooked: 2027-01-27 14:00 UTC with Brook.\n\nBrook",
+    "prices": [],
+    "states_limits": false,
+    "slots": [
+      33960
+    ],
+    "price_usd": null,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@4#9c3da2fb8ca5"
+    },
+    "message_id": "mail-98"
+  },
+  {
+    "key": "msg:tess-haddad:fu3",
+    "to": "tess-haddad@otterbank.sandbox.invalid",
     "kind": "followup",
-    "at": 25110,
+    "at": 30810,
     "subject": "Re: backlog fit audit (3)",
-    "body": "Hi Noor,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
+    "body": "Hi Tess,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
     "prices": [],
     "states_limits": false,
     "slots": [],
@@ -1630,16 +2129,38 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "backlog-audit@1#063d9903af66"
     },
-    "message_id": "mail-77"
+    "message_id": "mail-99"
+  },
+  {
+    "key": "msg:amara-oduya:pilot-terms:4",
+    "to": "amara-oduya@quillmark.sandbox.invalid",
+    "kind": "pilot_terms",
+    "at": 33840,
+    "subject": "Pilot terms",
+    "body": "Hi Amara,\n\nAs discussed: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Price: $2000. Reply yes and I'll start it.\n\nBrook",
+    "prices": [
+      2000
+    ],
+    "states_limits": false,
+    "slots": [],
+    "price_usd": 2000,
+    "claims": [],
+    "limits_stated": [],
+    "entries": {
+      "release": "v2",
+      "owner": "brook@2#ad90363fe5d2",
+      "product": "delivery-harness@4#9c3da2fb8ca5"
+    },
+    "message_id": "mail-100"
   },
   {
     "key": "msg:amara-oduya:order:pilot-quillmark-1:building",
     "to": "amara-oduya@quillmark.sandbox.invalid",
     "kind": "reply",
-    "at": 25454,
+    "at": 35379,
     "subject": "Pilot building",
     "body": "Hi Amara,\n\nYour pilot order is building.\n\nBrook",
     "prices": [],
@@ -1650,36 +2171,16 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@4#9c3da2fb8ca5"
     },
-    "message_id": "mail-78"
-  },
-  {
-    "key": "msg:ada-okafor:order:pilot-brightwell-1:building",
-    "to": "ada-okafor@brightwell.sandbox.invalid",
-    "kind": "reply",
-    "at": 25510,
-    "subject": "Pilot building",
-    "body": "Hi Ada,\n\nYour pilot order is building.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
-    },
-    "message_id": "mail-79"
+    "message_id": "mail-101"
   },
   {
     "key": "msg:amara-oduya:order:pilot-quillmark-1:released",
     "to": "amara-oduya@quillmark.sandbox.invalid",
     "kind": "reply",
-    "at": 26894,
+    "at": 36819,
     "subject": "Pilot released",
     "body": "Hi Amara,\n\nYour pilot order is released: the first change is ready for you to review and accept.\n\nBrook",
     "prices": [],
@@ -1690,200 +2191,9 @@
     "limits_stated": [],
     "entries": {
       "release": "v2",
-      "owner": "brook@2#340977baface",
+      "owner": "brook@2#ad90363fe5d2",
       "product": "delivery-harness@4#9c3da2fb8ca5"
     },
-    "message_id": "mail-80"
-  },
-  {
-    "key": "msg:ada-okafor:order:pilot-brightwell-1:released",
-    "to": "ada-okafor@brightwell.sandbox.invalid",
-    "kind": "reply",
-    "at": 26950,
-    "subject": "Pilot released",
-    "body": "Hi Ada,\n\nYour pilot order is released: the first change is ready for you to review and accept.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
-    },
-    "message_id": "mail-81"
-  },
-  {
-    "key": "msg:yusuf-abara:fu2",
-    "to": "yusuf-abara@ravel-data.sandbox.invalid",
-    "kind": "followup",
-    "at": 30810,
-    "subject": "Re: backlog fit audit (2)",
-    "body": "Hi Yusuf,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-82"
-  },
-  {
-    "key": "msg:maya-moreau:fu1",
-    "to": "maya-moreau@umber-works.sandbox.invalid",
-    "kind": "followup",
-    "at": 30810,
-    "subject": "Re: backlog fit audit (1)",
-    "body": "Hi Maya,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-83"
-  },
-  {
-    "key": "msg:chen-castillo:fu3",
-    "to": "chen-castillo@alder-bay.sandbox.invalid",
-    "kind": "followup",
-    "at": 30810,
-    "subject": "Re: verified delivery harness (week 2), sold as a service (3)",
-    "body": "Hi Chen,\n\nFollowing up once on verified delivery harness (week 2), sold as a service. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
-    },
-    "message_id": "mail-84"
-  },
-  {
-    "key": "msg:chen-castillo:re:ev-1-641-31323:quote",
-    "to": "chen-castillo@alder-bay.sandbox.invalid",
-    "kind": "quote",
-    "at": 32163,
-    "subject": "Re: price",
-    "body": "Hi Chen,\n\nChanges go live with a blue-green switch, and a repeated request is answered once, so a retry does not double an action.\n- A change order goes live with a blue-green switch, without stopping traffic. (evidence: no-downtime-change)\n- A repeated request gets its first answer back and changes nothing. (evidence: repeat-safe)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $500 per accepted change.",
-    "prices": [
-      500
-    ],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": 500,
-    "claims": [
-      "no-downtime-change",
-      "repeat-safe"
-    ],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
-    },
-    "message_id": "mail-85"
-  },
-  {
-    "key": "msg:chen-castillo:re:ev-1-644-33005",
-    "to": "chen-castillo@alder-bay.sandbox.invalid",
-    "kind": "answer",
-    "at": 33005,
-    "subject": "Re: your question",
-    "body": "Hi Chen,\n\nBrook could do 2027-01-28 14:00, or 2027-01-28 15:00, or 2027-01-28 16:00 (UTC). Which suits you?\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      35400,
-      35460,
-      35520
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
-    },
-    "message_id": "mail-86"
-  },
-  {
-    "key": "book:chen-castillo",
-    "to": "chen-castillo@alder-bay.sandbox.invalid",
-    "kind": "confirm_call",
-    "at": 33199,
-    "subject": "Call confirmed",
-    "body": "Hi Chen,\n\nBooked: 2027-01-28 15:00 UTC with Brook.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [
-      35460
-    ],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "delivery-harness@4#9c3da2fb8ca5"
-    },
-    "message_id": "mail-87"
-  },
-  {
-    "key": "msg:yusuf-abara:fu3",
-    "to": "yusuf-abara@ravel-data.sandbox.invalid",
-    "kind": "followup",
-    "at": 35130,
-    "subject": "Re: backlog fit audit (3)",
-    "body": "Hi Yusuf,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-88"
-  },
-  {
-    "key": "msg:maya-moreau:fu2",
-    "to": "maya-moreau@umber-works.sandbox.invalid",
-    "kind": "followup",
-    "at": 35130,
-    "subject": "Re: backlog fit audit (2)",
-    "body": "Hi Maya,\n\nFollowing up once on backlog fit audit. Is it worth a short call? A one-word no is fine.\n\nBrook",
-    "prices": [],
-    "states_limits": false,
-    "slots": [],
-    "price_usd": null,
-    "claims": [],
-    "limits_stated": [],
-    "entries": {
-      "release": "v2",
-      "owner": "brook@2#340977baface",
-      "product": "backlog-audit@1#063d9903af66"
-    },
-    "message_id": "mail-89"
+    "message_id": "mail-102"
   }
 ]

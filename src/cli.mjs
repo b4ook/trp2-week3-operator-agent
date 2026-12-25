@@ -21,14 +21,19 @@ if (cmd === 'validate') {
 } else if (cmd === 'docs') {
   const { writeDocs } = await import('./report.mjs');
   writeDocs();
+} else if (cmd === 'spread') {
+  const { goalSpread } = await import('./spread.mjs');
+  goalSpread({ seeds: Number(arg('seeds', 40)) });
 } else if (cmd === 'all') {
   const { submittedRun } = await import('./report.mjs');
   submittedRun();
   const { runEvals } = await import('./evals.mjs');
   await runEvals({ k: 3 });
+  const { goalSpread } = await import('./spread.mjs');
+  goalSpread({ seeds: 40 });
   const { writeDocs } = await import('./report.mjs');
   writeDocs();
 } else {
-  console.error('usage: node src/cli.mjs <validate|week|evals|docs|all>');
+  console.error('usage: node src/cli.mjs <validate|week|evals|spread|docs|all>');
   process.exit(2);
 }

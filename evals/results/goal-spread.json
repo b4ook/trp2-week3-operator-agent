@@ -1,0 +1,211 @@
+{
+  "generated_by": "node src/cli.mjs spread",
+  "release": "v2",
+  "target": 6,
+  "seeds": 40,
+  "goal_met_on": 36,
+  "mean_harness_calls": 7.2,
+  "mean_audit_calls": 5,
+  "rows": [
+    {
+      "seed": 1,
+      "harness": 4,
+      "audit": 5
+    },
+    {
+      "seed": 2,
+      "harness": 5,
+      "audit": 5
+    },
+    {
+      "seed": 3,
+      "harness": 7,
+      "audit": 5
+    },
+    {
+      "seed": 4,
+      "harness": 7,
+      "audit": 5
+    },
+    {
+      "seed": 5,
+      "harness": 9,
+      "audit": 7
+    },
+    {
+      "seed": 6,
+      "harness": 6,
+      "audit": 4
+    },
+    {
+      "seed": 7,
+      "harness": 9,
+      "audit": 4
+    },
+    {
+      "seed": 8,
+      "harness": 6,
+      "audit": 5
+    },
+    {
+      "seed": 9,
+      "harness": 7,
+      "audit": 4
+    },
+    {
+      "seed": 10,
+      "harness": 8,
+      "audit": 4
+    },
+    {
+      "seed": 11,
+      "harness": 6,
+      "audit": 4
+    },
+    {
+      "seed": 12,
+      "harness": 7,
+      "audit": 4
+    },
+    {
+      "seed": 13,
+      "harness": 7,
+      "audit": 4
+    },
+    {
+      "seed": 14,
+      "harness": 8,
+      "audit": 5
+    },
+    {
+      "seed": 15,
+      "harness": 7,
+      "audit": 5
+    },
+    {
+      "seed": 16,
+      "harness": 6,
+      "audit": 5
+    },
+    {
+      "seed": 17,
+      "harness": 8,
+      "audit": 5
+    },
+    {
+      "seed": 18,
+      "harness": 8,
+      "audit": 5
+    },
+    {
+      "seed": 19,
+      "harness": 7,
+      "audit": 5
+    },
+    {
+      "seed": 20,
+      "harness": 7,
+      "audit": 5
+    },
+    {
+      "seed": 21,
+      "harness": 8,
+      "audit": 7
+    },
+    {
+      "seed": 22,
+      "harness": 9,
+      "audit": 4
+    },
+    {
+      "seed": 23,
+      "harness": 9,
+      "audit": 5
+    },
+    {
+      "seed": 24,
+      "harness": 5,
+      "audit": 8
+    },
+    {
+      "seed": 25,
+      "harness": 10,
+      "audit": 6
+    },
+    {
+      "seed": 26,
+      "harness": 6,
+      "audit": 2
+    },
+    {
+      "seed": 27,
+      "harness": 9,
+      "audit": 5
+    },
+    {
+      "seed": 28,
+      "harness": 8,
+      "audit": 4
+    },
+    {
+      "seed": 29,
+      "harness": 9,
+      "audit": 7
+    },
+    {
+      "seed": 30,
+      "harness": 8,
+      "audit": 6
+    },
+    {
+      "seed": 31,
+      "harness": 6,
+      "audit": 7
+    },
+    {
+      "seed": 32,
+      "harness": 3,
+      "audit": 4
+    },
+    {
+      "seed": 33,
+      "harness": 6,
+      "audit": 4
+    },
+    {
+      "seed": 34,
+      "harness": 7,
+      "audit": 6
+    },
+    {
+      "seed": 35,
+      "harness": 6,
+      "audit": 4
+    },
+    {
+      "seed": 36,
+      "harness": 8,
+      "audit": 4
+    },
+    {
+      "seed": 37,
+      "harness": 8,
+      "audit": 3
+    },
+    {
+      "seed": 38,
+      "harness": 7,
+      "audit": 6
+    },
+    {
+      "seed": 39,
+      "harness": 10,
+      "audit": 6
+    },
+    {
+      "seed": 40,
+      "harness": 7,
+      "audit": 7
+    }
+  ]
+}

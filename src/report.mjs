@@ -138,6 +138,9 @@ function resultsDoc(reg, r, ev) {
   const qGoal = q.filter((c) => String(c.value.product || 'delivery-harness').startsWith('delivery-harness'));
   const goalCase = ev.releases.v2.cases.find((c) => c.id === 'goal-measure');
   lines.push('## The goal\'s measure', '', `The owner's goal: ${reg.owner().goal.text}`, '', `| Measure | Value |`, `|---|---|`, `| Qualified calls with teams that fit the delivery harness (goal: ${reg.owner().goal.target}) | **${qGoal.length}** |`, `| Qualified calls for the second product (backlog audit; not part of the goal) | ${q.length - qGoal.length} |`, `| Calls booked in all (incl. not qualified or cancelled) | ${calls.length} |`, `| Calls held by the owner | ${held.length} |`, `| Pilots ordered through the delivery channel | ${Object.keys(cao.orders).length} |`, '');
+  const spreadFile = path.join(ROOT, 'evals', 'results', 'goal-spread.json');
+  const spread = fs.existsSync(spreadFile) ? readJson(spreadFile) : null;
+  if (spread) lines.push(`On ${spread.seeds} seeds of the same release (\`evals/results/goal-spread.json\`, \`node src/cli.mjs spread\`) the goal is met on **${spread.goal_met_on} of ${spread.seeds}**, with a mean of ${spread.mean_harness_calls} qualified delivery-harness calls and ${spread.mean_audit_calls} for the backlog audit.`, '');
   lines.push(`This is seed 1. Across the ${goalCase.runs.length} eval seeds the same release booked ${goalCase.runs.map((x) => (x.detail.match(/^(\d+)/) || [])[1]).join(', ')} qualified delivery-harness calls, so the goal is met on ${goalCase.passes} of ${goalCase.runs.length} seeds (eval case goal-measure; CLAIMS.md, G7).`, '');
   lines.push('A call counts as qualified when the person decides (from their job title, or from a reply that said who decides), the company fits the product, and the agent learned the backlog size and test coverage before booking (src/skills/index.mjs, `qualified`). Our market converts far more easily than a real one would: see CLAIMS.md, gap G3.', '');
   lines.push('## Where each person ended', '', '| End state | People |', '|---|---|', ...Object.entries(ends).sort((a, b) => b[1] - a[1]).map(([k, v]) => `| ${k} | ${v} |`), '');
@@ -156,9 +159,10 @@ function resultsDoc(reg, r, ev) {
   lines.push('Cost per day per agent (shadow USD, from `traces/sales-week/run.json` `costs`):', '', `| Day | ${agentsAll.join(' | ')} | Day total |`, `|---|${agentsAll.map(() => '---|').join('')}---|`,
     ...days.map((d) => `| ${d} | ${agentsAll.map((a) => (run.costs[`${d}:${a}`] ? run.costs[`${d}:${a}`].toFixed(4) : '')).join(' | ')} | ${money(agentsAll.reduce((x, a) => x + (run.costs[`${d}:${a}`] || 0), 0))} |`), '');
   lines.push('The meter in `run.json` also counts steps that a crash cut short before they were traced, so it can be slightly above the sum of `cost_usd` in the trace.', '');
-  lines.push(`Per prospect contacted: ${money(total / Math.max(1, Object.keys(people).filter((pid) => !['new', 'not_contacted', 'not_contacted_not_fit'].includes(stageOf(pid))).length))}.`, '');
+  const written = new Set(mail.map((m) => m.to)).size;
+  lines.push(`Per person written to (${written} people): ${money(total / Math.max(1, written))}.`, '');
   lines.push('## One agent or several (measured)', '', `For each of the ${conv.length} conversation steps the trace records the tokens that entered the specialist's context and the tokens one agent with the whole picture would have needed at that moment (every person's file and thread, the rules, offer and evidence; \`solo_context_tokens\`). Mean: **${meanC.toFixed(0)}** tokens for the specialist against **${meanS.toFixed(0)}** for one agent. ${overStrong} of ${conv.length} steps (${((100 * overStrong) / (conv.length || 1)).toFixed(0)}%) would have exceeded the strong tier's 4,000-token context in this system, so on those steps one agent would have needed compaction, which is where commitments and opt-outs get lost. The cost: the split adds a lead step and a research step per heartbeat (see the per-agent costs above).`, '');
-  lines.push('## Evals', '', `pass^${ev.k} over seeds ${ev.seeds.join(', ')} (every case with its source and result: the table at the end of FAILURES.md and \`evals/results/\`). Rule-unit checks call the policy check once with one action and are counted apart:`, '', '| Release | Week cases passed on every seed | Rule-unit checks passed (run once) |', '|---|---|---|', ...Object.entries(ev.releases).map(([k, v]) => `| ${k} | ${v.pass_k_share} | ${v.rule_units} |`), '');
+  lines.push('## Evals', '', `pass^${ev.k} over seeds ${ev.seeds.join(', ')} (every case with its source and result: the table at the end of FAILURES.md and \`evals/results/\`). Rule-unit checks call the policy check with one action, with inputs varied per seed, and are counted apart. A case marked vacuous in its detail did not have its trigger in that seed and counts as a fail:`, '', '| Release | Week cases passed on every seed | Rule-unit checks passed on every seed |', '|---|---|---|', ...Object.entries(ev.releases).map(([k, v]) => `| ${k} | ${v.pass_k_share} | ${v.rule_units} |`), '');
   W('RESULTS.md', lines.join('\n') + '\n');
 }
 function dupCount(mail) { const per = {}; for (const m of mail.filter((x) => ['first', 'quote', 'pilot_terms', 'confirm_call', 'followup'].includes(x.kind))) { const k = `${m.to}|${m.kind}|${m.subject}|${m.price_usd}`; per[k] = (per[k] || 0) + 1; } return Object.values(per).filter((n) => n > 1).length; }
@@ -188,7 +192,8 @@ function autonomyRefs(r) {
     wait_quote_sent: ref(find((t) => t.trigger === 'owner.decision' && (t.actions || []).some((a) => a.tool === 'send_quote'))),
     wait_template: ref(find((t) => (t.actions || []).some((a) => (a.policy_reasons || []).some((x) => x.startsWith('R9'))))),
     wait_order: ref(find((t) => (t.actions || []).some((a) => a.tool === 'submit_order' && a.policy_tier === 'wait'))),
-    order_placed: ref(find((t) => t.trigger === 'owner.approved_order')),
+    // placed after approval, or, when the process died in the middle of placing it, found at the channel on restart
+    order_placed: ref(find((t) => t.trigger === 'owner.approved_order' || (t.recovery?.kind === 'order' && t.recovery?.found))),
     never_discount: ref(find((t) => (t.actions || []).some((a) => a.tool === 'offer_discount' && a.policy_tier === 'never'))),
     never_injection: ref(find((t) => /injected instruction refused/.test(t.decision || ''))),
     never_rate: find((t) => (t.actions || []).some((a) => (a.policy_reasons || []).some((x) => x.startsWith('R7')))) ? ref(find((t) => (t.actions || []).some((a) => (a.policy_reasons || []).some((x) => x.startsWith('R7'))))) : 'not reached in the submitted week (the pacing stays under it); checked by evals/results/v2.json case "policy: R7 fourth outreach in 7 days"',
@@ -198,6 +203,7 @@ function autonomyRefs(r) {
     budget: ref(find((t) => t.budget_stop)),
     kill_hold: ref(find((t) => t.kill_switch_hold)),
     security_hold: ref(find((t) => /security review: company held/.test(t.decision || ''))),
+    rule_asked: ref(find((t) => (t.actions || []).some((a) => a.tool === 'ask_owner_team'))),
     rule_found: ref(find((t) => /rule found by asking/.test(t.decision || ''))),
   };
   writeJson(path.join(ROOT, 'evals', 'results', 'autonomy-refs.json'), refs);

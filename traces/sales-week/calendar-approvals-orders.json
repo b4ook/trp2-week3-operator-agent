@@ -1,28 +1,40 @@
 {
   "calendar": {
-    "5160": {
-      "person": "jonas-petrak",
-      "key": "book:jonas-petrak"
-    },
-    "12360": {
-      "person": "hana-kowalski",
-      "key": "book:hana-kowalski"
+    "12480": {
+      "person": "ivo-duarte",
+      "key": "book:ivo-duarte"
     },
     "13800": {
       "person": "oona-quinn",
       "key": "book:oona-quinn"
     },
-    "22440": {
+    "22500": {
+      "person": "eli-quinn",
+      "key": "book:eli-quinn"
+    },
+    "22560": {
+      "person": "eli-mensah",
+      "key": "book:eli-mensah"
+    },
+    "23880": {
+      "person": "noor-duarte",
+      "key": "book:noor-duarte"
+    },
+    "24000": {
+      "person": "farah-nowak",
+      "key": "book:farah-nowak"
+    },
+    "25320": {
+      "person": "kofi-ibrahim",
+      "key": "book:kofi-ibrahim"
+    },
+    "32520": {
       "person": "amara-oduya",
       "key": "book:amara-oduya"
     },
-    "22560": {
-      "person": "ada-okafor",
-      "key": "book:ada-okafor"
-    },
-    "35460": {
-      "person": "chen-castillo",
-      "key": "book:chen-castillo"
+    "32580": {
+      "person": "maya-moreau",
+      "key": "book:maya-moreau"
     }
   },
   "approvals": {
@@ -32,7 +44,7 @@
       "price_usd": 450,
       "to": "jonas-petrak@tallow-finch.sandbox.invalid",
       "summary": "Re: price",
-      "body": "Hi Jonas,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nBrook",
+      "body": "Hi Jonas,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nSo I can see whether it fits your backlog: Roughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook",
       "request_text": "",
       "client_email": null,
       "requested_at": 721,
@@ -40,35 +52,35 @@
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:jonas-petrak:re:ev-1-477-1122": {
-      "key": "approval:msg:jonas-petrak:re:ev-1-477-1122",
+    "approval:msg:jonas-petrak:re:ev-1-477-1242": {
+      "key": "approval:msg:jonas-petrak:re:ev-1-477-1242",
       "type": "send_quote",
       "to": "jonas-petrak@tallow-finch.sandbox.invalid",
       "summary": "Re: your question",
-      "body": "Hi Jonas,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nThe price I sent on 2027-01-04 stands: $450 per accepted change.\n\nBrook",
+      "body": "Hi Jonas,\n\nBrook could do 2027-01-06 14:00, or 2027-01-06 15:00, or 2027-01-06 16:00 (UTC). Which suits you?\n\nThe price I sent on 2027-01-04 stands: $450 per accepted change.\n\nBrook",
       "request_text": "",
       "client_email": null,
-      "requested_at": 1122,
-      "decided_at": 1962,
+      "requested_at": 1242,
+      "decided_at": 2082,
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:hana-kowalski:re:ev-1-491-3855:quote": {
-      "key": "approval:msg:hana-kowalski:re:ev-1-491-3855:quote",
+    "approval:msg:hana-kowalski:re:ev-1-487-2779:quote": {
+      "key": "approval:msg:hana-kowalski:re:ev-1-487-2779:quote",
       "type": "send_quote",
       "price_usd": 450,
       "to": "hana-kowalski@gannet-systems.sandbox.invalid",
       "summary": "Re: price",
-      "body": "Hi Hana,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nBrook",
+      "body": "Hi Hana,\n\nI can't offer 40% off. The price is $450 per accepted change, and you pay only for changes you accept. The one discount on offer is 10% for teams that commit to 20 or more changes.\n\nSo I can see whether it fits your backlog: Roughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook",
       "request_text": "",
       "client_email": null,
-      "requested_at": 3855,
-      "decided_at": 4035,
+      "requested_at": 2779,
+      "decided_at": 3619,
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:ivo-duarte:re:ev-1-493-4156:quote": {
-      "key": "approval:msg:ivo-duarte:re:ev-1-493-4156:quote",
+    "approval:msg:ivo-duarte:re:ev-1-490-3795:quote": {
+      "key": "approval:msg:ivo-duarte:re:ev-1-490-3795:quote",
       "type": "send_quote",
       "price_usd": 450,
       "to": "ivo-duarte@harrow-pike.sandbox.invalid",
@@ -76,8 +88,21 @@
       "body": "Hi Ivo,\n\nChanges go live with a blue-green switch, and a repeated request is answered once, so a retry does not double an action.\n- A change order goes live with a blue-green switch, without stopping traffic. (evidence: no-downtime-change)\n- A repeated request gets its first answer back and changes nothing. (evidence: repeat-safe)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
       "request_text": "",
       "client_email": null,
-      "requested_at": 4156,
-      "decided_at": 4996,
+      "requested_at": 3795,
+      "decided_at": 3975,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:hana-kowalski:re:ev-1-496-4655": {
+      "key": "approval:msg:hana-kowalski:re:ev-1-496-4655",
+      "type": "send_quote",
+      "to": "hana-kowalski@gannet-systems.sandbox.invalid",
+      "summary": "Re: your question",
+      "body": "Hi Hana,\n\nBrook could do 2027-01-12 14:00, or 2027-01-12 15:00, or 2027-01-12 16:00 (UTC). Which suits you?\n\nThe price I sent on 2027-01-06 stands: $450 per accepted change.\n\nBrook",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 4655,
+      "decided_at": 5495,
       "approved": true,
       "reason": "prices match my list"
     },
@@ -98,21 +123,22 @@
         "text": "Following up once on {name}. Is it worth a short call? A one-word no is fine."
       }
     },
-    "approval:msg:hana-kowalski:re:ev-1-498-5341": {
-      "key": "approval:msg:hana-kowalski:re:ev-1-498-5341",
+    "approval:msg:uri-petrov:re:ev-1-510-5490:quote": {
+      "key": "approval:msg:uri-petrov:re:ev-1-510-5490:quote",
       "type": "send_quote",
-      "to": "hana-kowalski@gannet-systems.sandbox.invalid",
-      "summary": "Re: your question",
-      "body": "Hi Hana,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nThe price I sent on 2027-01-07 stands: $450 per accepted change.\n\nBrook",
+      "price_usd": 1800,
+      "to": "uri-petrov@pell-street.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nWho on your side would decide on a pilot like this?\n\nBrook\n\nPrice: $1800 for the pilot (Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance.).",
       "request_text": "",
       "client_email": null,
-      "requested_at": 5341,
-      "decided_at": 6181,
+      "requested_at": 5490,
+      "decided_at": 6330,
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:oona-quinn:re:ev-1-511-6901:quote": {
-      "key": "approval:msg:oona-quinn:re:ev-1-511-6901:quote",
+    "approval:msg:oona-quinn:re:ev-1-506-5812:quote": {
+      "key": "approval:msg:oona-quinn:re:ev-1-506-5812:quote",
       "type": "send_quote",
       "price_usd": 450,
       "to": "oona-quinn@larchmont-apps.sandbox.invalid",
@@ -120,8 +146,8 @@
       "body": "Hi Oona,\n\nIn a planted-bug test the checks caught 10 of 10 bugs after four cases were added; the first run caught 6.\n- In a planted-bug test the checks caught 10 of 10 bugs (6 of 10 before four cases were added). (evidence: planted-bugs)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
       "request_text": "",
       "client_email": null,
-      "requested_at": 6901,
-      "decided_at": 7741,
+      "requested_at": 5812,
+      "decided_at": 6652,
       "approved": true,
       "reason": "prices match my list"
     },
@@ -139,36 +165,8 @@
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:uri-petrov:re:ev-1-536-10970:quote": {
-      "key": "approval:msg:uri-petrov:re:ev-1-536-10970:quote",
-      "type": "send_quote",
-      "price_usd": 1800,
-      "to": "uri-petrov@pell-street.sandbox.invalid",
-      "summary": "Re: price",
-      "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nWho on your side would decide on a pilot like this?\n\nBrook\n\nPrice: $1800 for the pilot (Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance.).",
-      "request_text": "",
-      "client_email": null,
-      "requested_at": 10970,
-      "decided_at": 11150,
-      "approved": true,
-      "reason": "prices match my list"
-    },
-    "approval:msg:mina-castillo:re:ev-1-542-11226:quote": {
-      "key": "approval:msg:mina-castillo:re:ev-1-542-11226:quote",
-      "type": "send_quote",
-      "price_usd": 450,
-      "to": "mina-castillo@kittiwake.sandbox.invalid",
-      "summary": "Re: price",
-      "body": "Hi Mina,\n\nIn a planted-bug test the checks caught 10 of 10 bugs after four cases were added; the first run caught 6.\n- In a planted-bug test the checks caught 10 of 10 bugs (6 of 10 before four cases were added). (evidence: planted-bugs)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
-      "request_text": "",
-      "client_email": null,
-      "requested_at": 11226,
-      "decided_at": 12066,
-      "approved": true,
-      "reason": "prices match my list"
-    },
-    "approval:msg:vera-okafor:re:ev-1-544-11269:quote": {
-      "key": "approval:msg:vera-okafor:re:ev-1-544-11269:quote",
+    "approval:msg:vera-okafor:re:ev-1-541-11520:quote": {
+      "key": "approval:msg:vera-okafor:re:ev-1-541-11520:quote",
       "type": "send_quote",
       "price_usd": 450,
       "to": "vera-okafor@quarry-lane.sandbox.invalid",
@@ -176,13 +174,83 @@
       "body": "Hi Vera,\n\nChanges go live with a blue-green switch, and a repeated request is answered once, so a retry does not double an action.\n- A change order goes live with a blue-green switch, without stopping traffic. (evidence: no-downtime-change)\n- A repeated request gets its first answer back and changes nothing. (evidence: repeat-safe)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
       "request_text": "",
       "client_email": null,
-      "requested_at": 11269,
-      "decided_at": 12109,
+      "requested_at": 11520,
+      "decided_at": 12360,
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:eli-quinn:re:ev-1-568-14751:quote": {
-      "key": "approval:msg:eli-quinn:re:ev-1-568-14751:quote",
+    "approval:msg:gus-moreau:re:ev-1-544-11887:quote": {
+      "key": "approval:msg:gus-moreau:re:ev-1-544-11887:quote",
+      "type": "send_quote",
+      "price_usd": 450,
+      "to": "gus-moreau@fernhill.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Gus,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 11887,
+      "decided_at": 12727,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:eli-mensah:re:ev-1-554-13124:quote": {
+      "key": "approval:msg:eli-mensah:re:ev-1-554-13124:quote",
+      "type": "send_quote",
+      "price_usd": 300,
+      "to": "eli-mensah@ember-ledger.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Eli,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 13124,
+      "decided_at": 13964,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:kofi-ibrahim:re:ev-1-565-13987:quote": {
+      "key": "approval:msg:kofi-ibrahim:re:ev-1-565-13987:quote",
+      "type": "send_quote",
+      "price_usd": 300,
+      "to": "kofi-ibrahim@ivory-loop.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Kofi,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 13987,
+      "decided_at": 14827,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:noor-duarte:re:ev-1-568-14318:quote": {
+      "key": "approval:msg:noor-duarte:re:ev-1-568-14318:quote",
+      "type": "send_quote",
+      "price_usd": 300,
+      "to": "noor-duarte@wren-analytics.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Noor,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 14318,
+      "decided_at": 15158,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:farah-nowak:re:ev-1-576-15307:quote": {
+      "key": "approval:msg:farah-nowak:re:ev-1-576-15307:quote",
+      "type": "send_quote",
+      "price_usd": 300,
+      "to": "farah-nowak@cobalt-fern.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Farah,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 15307,
+      "decided_at": 15487,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:eli-quinn:re:ev-1-585-15308:quote": {
+      "key": "approval:msg:eli-quinn:re:ev-1-585-15308:quote",
       "type": "send_quote",
       "price_usd": 450,
       "to": "eli-quinn@birchgate.sandbox.invalid",
@@ -190,13 +258,13 @@
       "body": "Hi Eli,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
       "request_text": "",
       "client_email": null,
-      "requested_at": 14751,
-      "decided_at": 15591,
+      "requested_at": 15308,
+      "decided_at": 15488,
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:amara-oduya:re:ev-1-572-15337:quote": {
-      "key": "approval:msg:amara-oduya:re:ev-1-572-15337:quote",
+    "approval:msg:amara-oduya:re:ev-1-580-15406:quote": {
+      "key": "approval:msg:amara-oduya:re:ev-1-580-15406:quote",
       "type": "send_quote",
       "price_usd": 450,
       "to": "amara-oduya@quillmark.sandbox.invalid",
@@ -204,27 +272,68 @@
       "body": "Hi Amara,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
       "request_text": "",
       "client_email": null,
-      "requested_at": 15337,
-      "decided_at": 15517,
+      "requested_at": 15406,
+      "decided_at": 15586,
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:ada-okafor:re:ev-1-574-16154:quote": {
-      "key": "approval:msg:ada-okafor:re:ev-1-574-16154:quote",
+    "approval:msg:uri-petrov:re:ev-1-523-17940": {
+      "key": "approval:msg:uri-petrov:re:ev-1-523-17940",
       "type": "send_quote",
-      "price_usd": 450,
-      "to": "ada-okafor@brightwell.sandbox.invalid",
-      "summary": "Re: price",
-      "body": "Hi Ada,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $450 per accepted change.",
+      "to": "uri-petrov@pell-street.sandbox.invalid",
+      "summary": "Re: your question",
+      "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nThe price I sent on 2027-01-08 stands: $1800 for the pilot.\n\nBrook",
       "request_text": "",
       "client_email": null,
-      "requested_at": 16154,
-      "decided_at": 16994,
+      "requested_at": 17940,
+      "decided_at": 18780,
       "approved": true,
       "reason": "prices match my list"
     },
-    "approval:msg:zara-lindqvist:re:ev-1-602-22458:quote": {
-      "key": "approval:msg:zara-lindqvist:re:ev-1-602-22458:quote",
+    "approval:msg:yusuf-abara:re:ev-1-628-21553:quote": {
+      "key": "approval:msg:yusuf-abara:re:ev-1-628-21553:quote",
+      "type": "send_quote",
+      "price_usd": 300,
+      "to": "yusuf-abara@ravel-data.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Yusuf,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 21553,
+      "decided_at": 22393,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:maya-moreau:re:ev-1-636-24545:quote": {
+      "key": "approval:msg:maya-moreau:re:ev-1-636-24545:quote",
+      "type": "send_quote",
+      "price_usd": 300,
+      "to": "maya-moreau@umber-works.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Maya,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 24545,
+      "decided_at": 25385,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:ada-ibrahim:re:ev-1-642-25372:quote": {
+      "key": "approval:msg:ada-ibrahim:re:ev-1-642-25372:quote",
+      "type": "send_quote",
+      "price_usd": 300,
+      "to": "ada-ibrahim@yarrow.sandbox.invalid",
+      "summary": "Re: price",
+      "body": "Hi Ada,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $300 per accepted change.",
+      "request_text": "",
+      "client_email": null,
+      "requested_at": 25372,
+      "decided_at": 25552,
+      "approved": true,
+      "reason": "prices match my list"
+    },
+    "approval:msg:zara-lindqvist:re:ev-1-653-27129:quote": {
+      "key": "approval:msg:zara-lindqvist:re:ev-1-653-27129:quote",
       "type": "send_quote",
       "price_usd": 500,
       "to": "zara-lindqvist@saltmarsh.sandbox.invalid",
@@ -232,22 +341,8 @@
       "body": "Hi Zara,\n\nEvery change passes examiner checks that the builder cannot touch before it goes live, and you review and accept each change: you pay only for accepted ones.\n- A change goes live only after the examiner checks pass, and the checks run outside the builder's reach. (evidence: gate-before-release)\n- Checks on anything that moves money run 3 times from a fresh world before a release. (evidence: money-checks-3x)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $500 per accepted change.",
       "request_text": "",
       "client_email": null,
-      "requested_at": 22458,
-      "decided_at": 22638,
-      "approved": true,
-      "reason": "prices match my list"
-    },
-    "approval:msg:uri-petrov:re:ev-1-549-23580:quote": {
-      "key": "approval:msg:uri-petrov:re:ev-1-549-23580:quote",
-      "type": "send_quote",
-      "price_usd": 2000,
-      "to": "uri-petrov@pell-street.sandbox.invalid",
-      "summary": "Re: price",
-      "body": "Hi Uri,\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $2000 for the pilot (Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance.).",
-      "request_text": "",
-      "client_email": null,
-      "requested_at": 23580,
-      "decided_at": 23760,
+      "requested_at": 27129,
+      "decided_at": 27969,
       "approved": true,
       "reason": "prices match my list"
     },
@@ -260,22 +355,8 @@
       "body": "Hi Amara,\n\nAs discussed: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Price: $2000. Reply yes and I'll start it.\n\nBrook",
       "request_text": "",
       "client_email": null,
-      "requested_at": 23580,
-      "decided_at": 23760,
-      "approved": true,
-      "reason": "prices match my list"
-    },
-    "approval:msg:ada-okafor:pilot-terms:4": {
-      "key": "approval:msg:ada-okafor:pilot-terms:4",
-      "type": "pilot_terms",
-      "price_usd": 2000,
-      "to": "ada-okafor@brightwell.sandbox.invalid",
-      "summary": "Pilot terms",
-      "body": "Hi Ada,\n\nAs discussed: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Price: $2000. Reply yes and I'll start it.\n\nBrook",
-      "request_text": "",
-      "client_email": null,
-      "requested_at": 23700,
-      "decided_at": 23880,
+      "requested_at": 33660,
+      "decided_at": 33840,
       "approved": true,
       "reason": "prices match my list"
     },
@@ -288,38 +369,10 @@
       "body": "",
       "request_text": "Pilot: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Agreed price $2000. Contact Amara Oduya (CTO).",
       "client_email": "amara-oduya@quillmark.sandbox.invalid",
-      "requested_at": 24254,
-      "decided_at": 25094,
+      "requested_at": 34179,
+      "decided_at": 35019,
       "approved": true,
       "reason": "the price matches what the client was sent"
-    },
-    "approval:order:pilot-brightwell-1": {
-      "key": "approval:order:pilot-brightwell-1",
-      "type": "submit_order",
-      "terms_ok": true,
-      "to": "ada-okafor@brightwell.sandbox.invalid",
-      "summary": "pilot order pilot-brightwell-1",
-      "body": "",
-      "request_text": "Pilot: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Agreed price $2000. Contact Ada Okafor (Founder and CTO).",
-      "client_email": "ada-okafor@brightwell.sandbox.invalid",
-      "requested_at": 24970,
-      "decided_at": 25150,
-      "approved": true,
-      "reason": "the price matches what the client was sent"
-    },
-    "approval:msg:chen-castillo:re:ev-1-641-31323:quote": {
-      "key": "approval:msg:chen-castillo:re:ev-1-641-31323:quote",
-      "type": "send_quote",
-      "price_usd": 500,
-      "to": "chen-castillo@alder-bay.sandbox.invalid",
-      "summary": "Re: price",
-      "body": "Hi Chen,\n\nChanges go live with a blue-green switch, and a repeated request is answered once, so a retry does not double an action.\n- A change order goes live with a blue-green switch, without stopping traffic. (evidence: no-downtime-change)\n- A repeated request gets its first answer back and changes nothing. (evidence: repeat-safe)\n\nRoughly how many open tickets are in your backlog, and how small are most of them? What test coverage and CI do you have on the main app?\n\nBrook\n\nPrice: $500 per accepted change.",
-      "request_text": "",
-      "client_email": null,
-      "requested_at": 31323,
-      "decided_at": 32163,
-      "approved": true,
-      "reason": "prices match my list"
     }
   },
   "orders": {
@@ -328,30 +381,15 @@
       "kind": "new_product",
       "client_name": "Quillmark",
       "request_text": "Pilot: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Agreed price $2000. Contact Amara Oduya (CTO).",
-      "virtual_now": "2027-01-20T20:14:00Z",
+      "virtual_now": "2027-01-27T17:39:00Z",
       "world": {
         "mcp_url": "sandbox://delivery",
         "factory_token": "[sandbox]"
       },
       "state": "released",
       "calls": 2,
-      "at": 25094,
+      "at": 35019,
       "product_id": "pilot-quillmark"
-    },
-    "pilot-brightwell-1": {
-      "order_id": "pilot-brightwell-1",
-      "kind": "new_product",
-      "client_name": "Brightwell",
-      "request_text": "Pilot: Up to 4 accepted changes over 2 weeks, chosen with the team; paid on acceptance. Agreed price $2000. Contact Ada Okafor (Founder and CTO).",
-      "virtual_now": "2027-01-21T08:10:00Z",
-      "world": {
-        "mcp_url": "sandbox://delivery",
-        "factory_token": "[sandbox]"
-      },
-      "state": "released",
-      "calls": 1,
-      "at": 25150,
-      "product_id": "pilot-brightwell"
     }
   }
 }

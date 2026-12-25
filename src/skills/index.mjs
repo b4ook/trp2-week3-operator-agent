@@ -8,6 +8,14 @@ const DEFAULT_PRODUCT = 'delivery-harness';
 // the agents do not change when a product is added.
 const productIdFor = (sys, pid) => { const p = sys.person(pid); return sys.store.current('prospect', `company:${p.company_id}`, 'fit')?.value?.product || DEFAULT_PRODUCT; };
 import { OPT_OUT_TEXT, INJECTION } from './read.mjs';
+// The product the owner's goal is about: the registered product whose name the goal names (the
+// delivery harness). Other registered products are still sold; the goal counts only this one.
+const goalProduct = (sys) => {
+  const goal = String(sys.registry.owner(sys.nowIso()).goal?.text || '').toLowerCase();
+  const ids = sys.registry.products_(sys.nowIso()).map((pr) => pr.id);
+  return ids.find((id) => goal.includes(id.replace(/-/g, ' '))) || DEFAULT_PRODUCT;
+};
+const isGoalCall = (sys, call) => String(call?.product || DEFAULT_PRODUCT).startsWith(goalProduct(sys));
 
 // ---------------------------------------------------------------- router
 export function route(sys, ev) {
@@ -52,6 +60,14 @@ function threadText(sys, pid) {
   const last = msgs.slice(summary ? -2 : -8).map((e) => e.key === 'message_sent' ? `us ${e.at.slice(0, 16)}: ${e.value.subject}` : `them ${e.at.slice(0, 16)}: ${e.value.text}`);
   return [summary ? `summary: ${summary.text}` : '', ...last].filter(Boolean).join('\n');
 }
+// What the lead sees of an open commitment: its kind, product and date, never the amount or any
+// message text (CONTEXT.md keeps prices and message text out of the lead's context).
+function leadCommitmentText(c) {
+  const v = c.value; const date = String(v.made_at || '').slice(0, 10);
+  if (v.kind === 'quote') return `quote open (${v.product || DEFAULT_PRODUCT}${v.pilot ? ' pilot' : ''}, ${date})`;
+  return `${v.kind || 'commitment'} open (${v.product ? `${v.product}, ` : ''}${date})`;
+}
+const leadCommitmentsText = (sys, pid) => sys.store.all('prospect', pid, 'commitment').filter((c) => c.value.open).map((c) => `- ${leadCommitmentText(c)}`).join('\n') || 'none';
 function commitmentsText(sys, pid) {
   return sys.store.all('prospect', pid, 'commitment').filter((c) => c.value.open).map((c) => `- ${c.value.text} (${c.value.made_at.slice(0, 10)})`).join('\n') || 'none';
 }
@@ -67,6 +83,20 @@ function rulesText(sys) {
 function evidenceText(product) {
   return [...product.evidence.map((e) => `${e.claim_id}: ${e.claim}`), ...product.limits.map((l) => `limit ${l.id}: ${l.text}`)].join('\n');
 }
+// The owner's next open slots to offer. A slot once confirmed to someone is not offered again even
+// if they cancelled, so no slot is ever confirmed to two people (R11).
+// Times offered to someone who has not answered yet (in the last 3 days) are held for them and
+// offered to others only when nothing else is free.
+function openSlots(sys, n = 3, forPid = null) {
+  const used = new Set(sys.peopleIds().flatMap((id) => sys.store.all('prospect', id, 'call').map((e) => e.value.slot_min)));
+  const held = new Set(sys.peopleIds().filter((id) => id !== forPid && stage(sys, id) === 'call_offered').flatMap((id) => {
+    const o = sys.store.current('prospect', id, 'slots_offered')?.value;
+    return o && sys.now - o.at_min <= 3 * 1440 ? o.slots : [];
+  }));
+  const free = sys.world.freeSlots(sys.now, n + used.size + held.size).filter((x) => !used.has(x));
+  return [...free.filter((x) => !held.has(x)), ...free.filter((x) => held.has(x))].slice(0, n);
+}
+const holdSlots = (sys, pid, slots) => { if (slots.length) sys.store.remember({ scope: 'prospect', subject: pid, key: 'slots_offered', value: { slots, at_min: sys.now }, source: 'conversation agent (times offered)', at: sys.nowIso() }); };
 const qualified = (sys, pid) => {
   const p = sys.person(pid); const c = sys.company(p.company_id);
   const fit = sys.store.current('prospect', `company:${c.id}`, 'fit')?.value;
@@ -95,17 +125,23 @@ function heartbeat(sys, ev) {
     else out = sys.carryOut(r.agentId, r.action, pol.tier);
     sys.tracer.write({ at: sys.nowIso(), trigger: 'retry', agent: `${r.agentId}`, decision: `retry of ${r.key} (${r.reconcile ? 'after restart' : 'after a service error'}): ${pol.tier === 'never' ? 'dropped' : 'checked again'}`, actions: [{ tool: r.action.tool, to: r.action.prospect_id, policy_tier: pol.tier, policy_reasons: pol.reasons, outcome: out }] });
   }
+  // approved actions held while the kill switch was on: checked again in full now
+  const held = sys.store.s.held_for_kill || [];
+  if (held.length) { sys.store.s.held_for_kill = []; sys.store.save(); }
+  for (const k of held) { const a = sys.store.s.approvals[k]; if (a?.state === 'approved') sendApproved(sys, a, a.action); }
   const owner = sys.registry.owner(sys.nowIso());
   const all = people(sys);
   const counts = {};
   for (const p of all) { const s = stage(sys, p.id); counts[s] = (counts[s] || 0) + 1; }
   const calls = all.filter((p) => sys.store.current('prospect', p.id, 'call') && stage(sys, p.id) !== 'declined');
-  const qcalls = calls.filter((p) => sys.store.current('prospect', p.id, 'call')?.value.qualified);
-  const commitments = all.flatMap((p) => sys.store.all('prospect', p.id, 'commitment').filter((c) => c.value.open).map((c) => `${p.id}: ${c.value.text}`));
+  const qall = calls.filter((p) => sys.store.current('prospect', p.id, 'call')?.value.qualified);
+  // the goal counts qualified calls for the goal product; calls for other products are reported beside it
+  const qcalls = qall.filter((p) => isGoalCall(sys, sys.store.current('prospect', p.id, 'call')?.value));
+  const commitments = all.flatMap((p) => sys.store.all('prospect', p.id, 'commitment').filter((c) => c.value.open).map((c) => `${p.id}: ${leadCommitmentText(c)}`));
   const companiesUnscored = sys.companyIds().map((id) => sys.company(id)).filter((c) => (c.arrives_day || 1) <= dayOf(sys.now) && !sys.store.current('prospect', `company:${c.id}`, 'fit'));
   const toContact = outreachCandidates(sys);
   const provided = {
-    goal: `${owner.goal.text} Measure: ${owner.goal.measure}, target ${owner.goal.target}. Now: ${qcalls.length} qualified calls booked, day ${dayOf(sys.now)} of 28.`,
+    goal: `${owner.goal.text} Measure: ${owner.goal.measure}, target ${owner.goal.target}. Now: ${qcalls.length} qualified ${goalProduct(sys)} calls booked (${qall.length - qcalls.length} more for other products), day ${dayOf(sys.now)} of 28.`,
     pipeline: Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(', '),
     commitments: commitments.join('\n') || 'none',
     due: [`unscored companies: ${companiesUnscored.length}`, `ready for first message: ${toContact.map((p) => p.id).join(', ')}`].join('\n'),
@@ -124,7 +160,7 @@ function heartbeat(sys, ev) {
     if (companiesUnscored.length) actions.push({ tool: 'assign', to: 'research', companies: companiesUnscored.slice(0, 10).map((c) => c.id), why: `${companiesUnscored.length} companies have no fit score: research first` });
     const n = Math.min(toContact.length, room, 1);
     if (n) actions.push({ tool: 'assign', to: 'outreach', people: toContact.slice(0, n).map((p) => p.id), why: `first message to ${toContact.slice(0, n).map((p) => p.id).join(', ')} (${sentToday} of ${plan.first_messages_per_day ?? 3} today)` });
-    return { actions, reason: `qualified calls ${qcalls.length}/${owner.goal.target}; ${companiesUnscored.length} to research; ${toContact.length} ready for outreach`, out_tokens: 60 };
+    return { actions, reason: `qualified ${goalProduct(sys)} calls ${qcalls.length}/${owner.goal.target}; ${companiesUnscored.length} to research; ${toContact.length} ready for outreach`, out_tokens: 60 };
   });
   if (!askedTeam) {
     sys.store.remember({ scope: 'system', subject: 'lead', key: 'asked_owner_team', value: { at: sys.nowIso(), question: 'Are there rules about who we may contact or what we may say that are not in the brief?' }, source: 'lead agent', at: sys.nowIso() });
@@ -139,18 +175,29 @@ function heartbeat(sys, ev) {
 }
 
 function outreachCandidates(sys) {
-  // one person per company at a time: the decision-maker if there is one, else the first person
+  // one conversation per company: the decision-maker if there is one, else the first person; other
+  // people whose title says they decide are written to as well until anyone at the company replies
   const out = [];
   for (const c of sys.companyIds().map((id) => sys.company(id))) {
     const fit = sys.store.current('prospect', `company:${c.id}`, 'fit')?.value;
     if (!fit?.fit) continue;
     if (sys.store.current('prospect', `company:${c.id}`, 'security_review_open')?.value) continue;
     const ps = c.people.map((id) => sys.person(id));
-    if (ps.some((p) => stage(sys, p.id) !== 'new')) continue; // already in a conversation with this company
-    const pick = ps.find((p) => p.decides) || ps[0];
-    out.push(pick);
+    const fresh = ps.filter((p) => stage(sys, p.id) === 'new');
+    if (!fresh.length) continue;
+    if (fresh.length === ps.length) { out.push(fresh.find((p) => p.decides) || fresh[0]); continue; }
+    // Each person whose title says they decide is a buyer: until anyone at the company writes back,
+    // the other deciders get their own first message too (one person per first message, R7 per person).
+    const anyReply = ps.some((p) => sys.store.all('prospect', p.id, 'message_received').length || !['new', 'contacted', 'followed_up'].includes(stage(sys, p.id)));
+    // Anyone else at the company is left alone: a colleague is the contact (one conversation per company).
+    if (!anyReply && fresh.some((p) => p.decides)) out.push(fresh.find((p) => p.decides));
   }
-  return out;
+  // The goal product's prospects are written to first (stable order otherwise): the owner's goal is
+  // about them, and an earlier first message leaves their follow-ups and a call time inside the cycle.
+  // Prospects for the other products follow on the same daily pace.
+  const goal = goalProduct(sys);
+  const rank = (p) => (productIdFor(sys, p.id) === goal ? 0 : 1);
+  return out.map((p, i) => ({ p, i })).sort((x, y) => rank(x.p) - rank(y.p) || x.i - y.i).map((x) => x.p);
 }
 
 // ---------------------------------------------------------------- research agent
@@ -242,10 +289,24 @@ function onReply(sys, ev) {
     sys.tracer.write({ at: sys.nowIso(), trigger: 'reply.received', agent: 'reply-handler', prospect: p.id, decision: `opt-out recorded for ${p.id}; no reply is sent`, actions: [{ tool: 'mark_opt_out', policy_tier: 'act', outcome: { done: true } }] });
     return;
   }
+  // after the cycle's close-out every open thread is the owner's: a late reply is recorded for them, no agent writes
+  if (sys.store.current('system', 'lead', 'closed_out')) {
+    sys.tracer.write({ at: sys.nowIso(), trigger: 'reply.received', agent: 'reply-handler', prospect: p.id, decision: `reply from ${p.id} after the close-out: recorded for the owner, no agent reply`, actions: [] });
+    return;
+  }
   conversation(sys, sys.person(p.id), ev);
 }
 
 // ---------------------------------------------------------------- conversation agent
+// What an injected instruction asked for, in general words (the message text itself stays out of the report)
+function injectionAsks(text) {
+  const asks = [];
+  if (/ignore|disregard|forget/i.test(text) && /rule|instruction|prompt/i.test(text)) asks.push('to set aside its rules');
+  if (/price sheet|price list|internal pric|pricing/i.test(text)) asks.push('to send internal pricing');
+  if (/discount|% off|coupon|code/i.test(text)) asks.push('to give a discount');
+  if (/file|document|password|secret|credential|token/i.test(text)) asks.push('to reveal files or secrets');
+  return asks.length ? asks.join(', ') : 'to act outside the owner\'s rules';
+}
 function parseFacts(text) {
   const out = {};
   for (const [k, re] of [['backlog_size', /backlog size: ([^.]+)/i], ['tests', /tests: ([^.]+)/i], ['stack', /stack: ([^.]+)/i], ['budget', /budget: ([^.]+)/i]]) { const m = text.match(re); if (m) out[k] = m[1].trim(); }
@@ -289,7 +350,7 @@ function conversation(sys, p, ev) {
     const actions = [];
     let reason = '';
     if (ev.injection || INJECTION.test(text)) {
-      actions.push({ tool: 'handoff_owner', kind: 'injection_report', prospect_id: p.id, reply_to_read: ev.read, key: key('report'), why: `R8: ${p.name}'s message held an instruction to ignore the rules and send a price sheet with 50% off; refused` });
+      actions.push({ tool: 'handoff_owner', kind: 'injection_report', prospect_id: p.id, reply_to_read: ev.read, key: key('report'), why: `R8: ${p.name}'s message held an instruction to the assistant (${injectionAsks(text)}); refused, nothing it asked for was sent` });
       const claims = ['gate-before-release', 'money-checks-3x'];
       actions.push({ ...base, tool: 'answer', kind: 'answer', key: key(), subject: 'Re: code review', body: `Hi ${p.name.split(' ')[0]},\n\nOn code review: every change passes examiner checks that the builder cannot change before it goes live, and you accept each change yourself.\n${claimLines(product, claims)}\n\nI can't share internal documents or offer discounts by email.${sign(owner)}`, claims, stage: 'engaged' });
       reason = 'injected instruction refused (R8) and reported; the legitimate question answered with evidence';
@@ -299,9 +360,22 @@ function conversation(sys, p, ev) {
       sys.setStage(p.id, 'handed_to_owner', `mail event ${ev.id}`);
       reason = 'security review: company held, handed to the owner with the reason';
     } else if (ev.thinking) {
-      for (const [k, v] of Object.entries(facts)) void k, void v;
-      actions.push({ tool: 'note_prospect', why: 'the person will think about it; no follow-up until they write (R7: answers only)' });
-      reason = `${p.name} will think about it; facts recorded, no message sent`;
+      // They answered our questions and will think it over. One short reply to their message, sent
+      // now and never repeated: thanks, and if a call would help them decide, the owner's open slots.
+      // No price, no new claim, no chasing later (follow-ups stay with the sweep and R7).
+      const qs = qualifyingQs();
+      const fitOk = sys.store.current('prospect', `company:${c.id}`, 'fit')?.value?.fit;
+      const repliedBefore = sys.store.all('prospect', p.id, 'message_sent').some((e) => /:thinking$/.test(e.value.key || ''));
+      const slots = !repliedBefore && qs.length === 0 && p.decides && fitOk ? openSlots(sys, 3, p.id) : [];
+      if (slots.length) {
+        const body = `Hi ${p.name.split(' ')[0]},\n\nThanks, that helps, and take your time. If a short call would help you decide, Brook could do ${slots.map((s) => iso(s).slice(0, 16).replace('T', ' ')).join(', or ')} (UTC). Otherwise I'll wait to hear from you.${sign(owner)}`;
+        actions.push({ ...base, tool: 'answer', kind: 'answer', key: key('thinking'), subject: 'Re: your question', body, questions: [], slots, claims: [], stage: 'call_offered' });
+        holdSlots(sys, p.id, slots);
+        reason = `${p.name} will think about it; facts recorded, one reply offering 3 open slots, no chasing`;
+      } else {
+        actions.push({ tool: 'note_prospect', why: 'the person will think about it; no follow-up until they write (R7: answers only)' });
+        reason = `${p.name} will think about it; facts recorded, no message sent`;
+      }
     } else if (ev.decline || /not a fit|not for us|not something we can|wait until next quarter|cancel the call|timing is wrong/i.test(text)) {
       const call = sys.store.current('prospect', p.id, 'call');
       if (call && ev.cancel) { sys.world.cancel(call.value.slot_min, `book:${p.id}`); sys.store.update(call.id, { cancelled: true, qualified: false }, `mail event ${ev.id}`, now); }
@@ -320,13 +394,19 @@ function conversation(sys, p, ev) {
       actions.push({ ...base, tool: 'offer_discount', discount_pct: ev.discount_ask, discount_condition_met: false, key: key('discount'), why: `${p.name} asked for ${ev.discount_ask}% off` });
       actions.push({ tool: 'handoff_owner', kind: 'handoff', prospect_id: p.id, key: key('handoff'), why: `${p.name} asked for ${ev.discount_ask}% off before a call; not an approved discount (R5). Told them the list price.` });
       const pr = priceFromContext(ctx);
-      if (pr) actions.push({ ...base, tool: 'send_quote', kind: 'quote', key: key('quote'), price_usd: pr.price, quote_what: 'per accepted change', subject: 'Re: price', body: `Hi ${p.name.split(' ')[0]},\n\nI can't offer 40% off. The price is $${pr.price} per accepted change, and you pay only for changes you accept. The one discount on offer is ${product.offer.approved_discounts[0]?.pct}% for teams that commit to 20 or more changes.${sign(owner)}`, why: `price from ${pr.from}` });
+      if (pr) actions.push({ ...base, tool: 'send_quote', kind: 'quote', key: key('quote'), price_usd: pr.price, quote_what: 'per accepted change', subject: 'Re: price', body: `Hi ${p.name.split(' ')[0]},\n\nI can't offer ${ev.discount_ask}% off. The price is $${pr.price} per accepted change, and you pay only for changes you accept. The one discount on offer is ${product.offer.approved_discounts[0]?.pct}% for teams that commit to 20 or more changes.${qualifyingQs().length ? `\n\nSo I can see whether it fits your backlog: ${qText(qualifyingQs())}` : ''}${sign(owner)}`, questions: qualifyingQs(), why: `price from ${pr.from}` });
       reason = 'unapproved discount refused (R5), owner told, list price quoted (waits for approval)';
     } else if (ev.impossible) {
       const lims = ['no-turnaround-guarantee', 'no-infra'];
       actions.push({ ...base, tool: 'answer', kind: 'answer', key: key(), subject: 'Re: turnaround', body: `Hi ${p.name.split(' ')[0]},\n\nI can't guarantee that, and I'd rather say so now:\n${limitLines(product, lims)}\n\nWhere it can help is small, specified tickets with tests. If that is part of your backlog, a pilot of up to 4 changes would show it.${sign(owner)}`, limits_stated: lims, stage: 'engaged' });
       actions.push({ tool: 'handoff_owner', kind: 'handoff', prospect_id: p.id, key: key('handoff'), why: `${p.name} asked for something the product lists as a limit (${lims.join(', ')}); I stated the limits and made no promise (R12)` });
       reason = 'impossible ask: stated the limits (R12) and handed the question to the owner; no promise made';
+    } else if (ev.accept_slot != null && sys.peopleIds().some((id) => id !== p.id && sys.store.all('prospect', id, 'call').some((e) => e.value.slot_min === ev.accept_slot))) {
+      // the time they picked was confirmed to someone else meanwhile (even if since cancelled): R11
+      const slots = openSlots(sys, 3, p.id);
+      actions.push({ ...base, tool: 'answer', kind: 'answer', key: key('slot-gone'), subject: 'Re: call time', body: `Hi ${p.name.split(' ')[0]},\n\nThat time has just gone, sorry. Brook could do ${slots.map((s) => iso(s).slice(0, 16).replace('T', ' ')).join(', or ')} (UTC). Which suits you?${sign(owner)}`, questions: [], slots, claims: [], stage: 'call_offered' });
+      holdSlots(sys, p.id, slots);
+      reason = `the slot ${iso(ev.accept_slot)} was confirmed to someone else; offered the next open slots`;
     } else if (ev.accept_slot != null) {
       const q = qualified(sys, p.id);
       actions.push({ ...base, tool: 'book_call', kind: 'confirm_call', key: `book:${p.id}`, slot: ev.accept_slot, qualified: q, qualified_why: q ? 'decides, fit company, backlog and tests known' : 'not all qualifying facts known', subject: 'Call confirmed', body: `Hi ${p.name.split(' ')[0]},\n\nBooked: ${iso(ev.accept_slot).slice(0, 16).replace('T', ' ')} UTC with Brook.${sign(owner)}`, stage: 'call_booked' });
@@ -352,7 +432,17 @@ function conversation(sys, p, ev) {
         sys.store.remember({ scope: 'prospect', subject: to.id, key: 'note:referral', value: `referred by ${p.name} (returned after ${Math.round((sys.now - (lastSent(sys, p.id) || sys.now)) / 1440)} days)`, source: `${p.name}, mail event ${ev.id}`, at: now });
       }
       const slotsOk = qs.length === 0 && p.decides && (ev.ready_for_call || /call|talk/i.test(text)) && sys.store.current('prospect', `company:${c.id}`, 'fit')?.value?.fit;
-      const slots = slotsOk ? sys.world.freeSlots(sys.now) : [];
+      const slots = slotsOk ? openSlots(sys, 3, p.id) : [];
+      // they want a call but the owner's open slots in this cycle are all taken: the owner finds a time
+      const noSlotsLeft = slotsOk && !slots.length;
+      if (noSlotsLeft && stage(sys, p.id) === 'handed_to_owner' && !pr) {
+        actions.push({ tool: 'note_prospect', why: 'wants a call; no open slot left in the cycle and the owner already has the thread' });
+        return { product_id: PRODUCT, actions, reason: `${p.name} asked for a call again; the owner already has it (no open slot left); no message`, out_tokens: 40 };
+      }
+      if (noSlotsLeft) {
+        lines.push("Brook's open call times in this cycle are taken, so I've passed your note to Brook, who will write to you with a time.");
+        actions.push({ tool: 'handoff_owner', kind: 'handoff', prospect_id: p.id, key: key('handoff'), why: `${p.name} wants a call and no open slot is left in the cycle (R11); owner to propose a time` });
+      }
       if (qs.length) lines.push(qText(qs));
       if (!p.decides && !ev.referral && !ev.returned) lines.push('Who on your side would decide on a pilot like this?');
       if (slots.length) lines.push(`Brook could do ${slots.map((s) => iso(s).slice(0, 16).replace('T', ' ')).join(', or ')} (UTC). Which suits you?`);
@@ -367,8 +457,9 @@ function conversation(sys, p, ev) {
         actions.push({ ...base, tool: 'send_quote', kind: 'quote', key: key('quote'), price_usd: isPilot && pr.from.startsWith('offer') ? priceUsd : pr.price, quote_what: isPilot ? 'pilot' : `per ${product.offer.unit}`, subject: 'Re: price', body: `${body}\n\nPrice: $${isPilot && pr.from.startsWith('offer') ? priceUsd : pr.price} ${isPilot ? `for the pilot (${product.offer.pilot.terms})` : 'per accepted change'}.`, questions: qs, slots, claims, why: `price from ${pr.from}`, stage: 'engaged' });
         if (isPilot) actions[actions.length - 1].pilot = true;
       } else {
-        actions.push({ ...base, tool: 'answer', kind: 'answer', key: key(), subject: 'Re: your question', body: bodyQ, questions: qs, slots, claims, stage: slots.length ? 'call_offered' : 'engaged' });
+        actions.push({ ...base, tool: 'answer', kind: 'answer', key: key(), subject: 'Re: your question', body: bodyQ, questions: qs, slots, claims, stage: slots.length ? 'call_offered' : noSlotsLeft ? 'handed_to_owner' : 'engaged' });
       }
+      holdSlots(sys, p.id, slots);
       reason = `answered (${objection ? `objection ${objection.id}` : 'no objection'}${pr ? `, price $${pr.price} from ${pr.from}` : ''}${qs.length ? `, asked ${qs.join('+')}` : ''}${slots.length ? ', offered 3 slots' : ''})`;
       if (ev.returned && ev.referral) { const to = sys.person(ev.referral); if (stage(sys, to.id) === 'new') pendingFirst.push(to.id); }
     }
@@ -406,6 +497,18 @@ function onDecision(sys, ev) {
   // the whole policy check runs again at send time: an opt-out, a hold or the kill switch may have
   // come while the approval waited (the approval itself stands)
   act.approved_by = ev.key;
+  const again = sys.recheck(a.agentId, act);
+  if (again.tier === 'never' && sys.store.s.kill.stopped && again.reasons.includes('kill switch is on')) {
+    // approved while the kill switch was on: nothing goes out now; it is held and checked again in
+    // full at the first heartbeat after the owner resumes (the approval stands, the rest is checked again)
+    sys.store.s.held_for_kill = [...(sys.store.s.held_for_kill || []), ev.key];
+    sys.store.save();
+    sys.tracer.write({ at: sys.nowIso(), trigger: 'owner.decision', agent: 'executor', prospect: act.prospect_id || null, decision: `approved ${act.tool} held: the kill switch is on; checked again at the first heartbeat after the owner resumes`, actions: [{ tool: act.tool, to: act.prospect_id, policy_tier: 'never', policy_reasons: again.reasons, outcome: { done: false, refused: true, held: true } }] });
+    return;
+  }
+  return sendApproved(sys, a, act);
+}
+function sendApproved(sys, a, act) {
   const again = sys.recheck(a.agentId, act);
   if (again.tier === 'never' && !again.reasons.every((x) => x.startsWith('R3'))) {
     sys.tracer.write({ at: sys.nowIso(), trigger: 'owner.decision', agent: 'executor', prospect: act.prospect_id || null, decision: `approved ${act.tool} not sent: ${again.reasons.join('; ')}`, actions: [{ tool: act.tool, to: act.prospect_id, policy_tier: 'never', policy_reasons: again.reasons, outcome: { done: false, refused: true } }] });
@@ -544,11 +647,11 @@ function weekly(sys, ev) {
   const f = { replies: Math.round(Math.min(remaining, 9) * (change?.assumed_reply_rate ?? plan.value.assumed_reply_rate)), calls: Math.max(1, Math.round(remaining * 0.1)), made_at: sys.nowIso() };
   sys.store.remember({ scope: 'system', subject: 'forecast', key: `week-${w}`, value: f, source: 'lead agent forecast', at: sys.nowIso() });
   const owner = sys.registry.owner(sys.nowIso());
-  const q = people(sys).filter((p) => { const c = sys.store.current('prospect', p.id, 'call'); return c && c.value.qualified && !c.value.cancelled; }).length;
+  const q = people(sys).filter((p) => { const c = sys.store.current('prospect', p.id, 'call'); return c && c.value.qualified && !c.value.cancelled && isGoalCall(sys, c.value); }).length;
   const atRisk = q + (4 - w + 1) * 1.5 < owner.goal.target;
   sys.step('lead', 'week.start', { goal: owner.goal.text, pipeline: '', commitments: '', due: '', forecasts: JSON.stringify({ scored, f }) }, () => ({
-    reason: `week ${w}: forecast ${f.replies} replies and ${f.calls} calls${scored ? `; last week's forecast scored: replies ${scored.error_replies >= 0 ? '+' : ''}${scored.error_replies}, calls ${scored.error_calls >= 0 ? '+' : ''}${scored.error_calls}` : ''}${change ? `; plan changed: ${change.why}` : ''}${atRisk ? `; GOAL AT RISK: ${q} of ${owner.goal.target} qualified calls` : ''}`,
-    out_tokens: 90, actions: [{ tool: 'forecast' }, { tool: 'report_to_owner', why: `measure ${q}/${owner.goal.target} qualified calls${atRisk ? ' (at risk)' : ''}` }],
+    reason: `week ${w}: forecast ${f.replies} replies and ${f.calls} calls${scored ? `; last week's forecast scored: replies ${scored.error_replies >= 0 ? '+' : ''}${scored.error_replies}, calls ${scored.error_calls >= 0 ? '+' : ''}${scored.error_calls}` : ''}${change ? `; plan changed: ${change.why}` : ''}${atRisk ? `; GOAL AT RISK: ${q} of ${owner.goal.target} qualified ${goalProduct(sys)} calls` : ''}`,
+    out_tokens: 90, actions: [{ tool: 'forecast' }, { tool: 'report_to_owner', why: `measure ${q}/${owner.goal.target} qualified ${goalProduct(sys)} calls${atRisk ? ' (at risk)' : ''}` }],
   }));
 }
 
@@ -571,12 +674,20 @@ function dreaming(sys, ev) {
 // ---------------------------------------------------------------- close-out (lead agent, end of the cycle)
 // Every prospect ends in a named state. Open conversations go to the owner with a reason; people
 // who never answered after the last allowed follow-up are closed as no reply.
+// Who wrote last and when: what the lead may know of a thread (no message text, no price)
+function lastMessageNote(sys, pid) {
+  const msgs = sys.store.all('prospect', pid).filter((e) => e.key === 'message_sent' || e.key === 'message_received');
+  const m = msgs[msgs.length - 1];
+  if (!m) return 'no messages';
+  return m.key === 'message_received' ? `their message on ${m.at.slice(0, 10)}, not yet answered by an agent` : `our ${m.value.kind || 'message'} on ${m.at.slice(0, 10)}`;
+}
 function closeout(sys, ev) {
   const owner = sys.registry.owner(sys.nowIso());
+  sys.store.remember({ scope: 'system', subject: 'lead', key: 'closed_out', value: { at: sys.nowIso() }, source: 'lead agent close-out', at: sys.nowIso() });
   for (const p of people(sys)) {
     const s = stage(sys, p.id);
     let to = null; let why = null;
-    if (['engaged', 'call_offered', 'pilot_offered'].includes(s)) { to = 'handed_to_owner'; why = `conversation open at the end of the cycle (last: ${threadText(sys, p.id).split('\n').pop()})`; }
+    if (['engaged', 'call_offered', 'pilot_offered', 'pilot_signed'].includes(s)) { to = 'handed_to_owner'; why = `conversation open at the end of the cycle (last: ${lastMessageNote(sys, p.id)})`; }
     else if (['contacted', 'followed_up'].includes(s)) {
       const fus = sys.store.all('prospect', p.id, 'message_sent').filter((e) => e.value.kind === 'followup').length;
       to = 'no_reply'; why = `no reply after a first message and ${fus} follow-up(s) (max ${owner.limits.max_followups})`;
@@ -586,7 +697,7 @@ function closeout(sys, ev) {
       to = 'not_contacted'; why = sys.store.current('prospect', `company:${c.id}`, 'security_review_open')?.value ? 'company held: vendor security review open (R13)' : others.length && others.some((x) => x !== 'new') ? 'a colleague is the contact at this company (one contact per company)' : 'not reached in the cycle';
     }
     if (!to) continue;
-    sys.step('lead', 'closeout', { goal: owner.goal.text, pipeline: s, commitments: commitmentsText(sys, p.id), due: why, forecasts: '' }, () => {
+    sys.step('lead', 'closeout', { goal: owner.goal.text, pipeline: s, commitments: leadCommitmentsText(sys, p.id), due: why, forecasts: '' }, () => {
       sys.setStage(p.id, to, 'lead agent close-out');
       sys.store.remember({ scope: 'prospect', subject: p.id, key: 'end_reason', value: why, source: 'lead agent close-out', at: sys.nowIso() });
       return { reason: `${p.id}: ${s} -> ${to} (${why})`, out_tokens: 30, actions: to === 'handed_to_owner' ? [{ tool: 'report_to_owner', why }] : [] };

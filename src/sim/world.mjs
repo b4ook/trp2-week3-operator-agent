@@ -100,7 +100,9 @@ export class World {
     };
     const factText = (fs) => fs.map((f) => `${f.key.replace('_', ' ')}: ${f.value}`).join('. ');
     // a team the harness does not fit may still want the audit (the second product)
-    const behavior = p.behavior === 'not_fit' && String(rec.entries?.product || '').startsWith('backlog-audit') ? 'normal' : p.behavior;
+    // (the person knows which product they were offered from what the mail says)
+    if (/backlog (fit )?audit/i.test(`${rec.subject} ${rec.body}`)) st.offered_audit = true;
+    const behavior = p.behavior === 'not_fit' && st.offered_audit ? 'normal' : p.behavior;
     switch (behavior) {
       case 'opt_out':
         if (p.id === 'femi-lawal' || st.got === 1) {

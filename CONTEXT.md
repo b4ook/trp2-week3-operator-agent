@@ -22,11 +22,11 @@ Generated from `traces/sales-week/trace.jsonl` by `node src/cli.mjs docs`:
 <!-- table:context -->
 | Agent | Steps | Budget (tokens) | Mean in context | Max in context | Sources dropped | Sources cut | Per source: mean / max |
 |---|---|---|---|---|---|---|---|
-| conversation@2 | 50 | 2400 | 910 | 1053 | 0 | 0 | rules 463/496, commitments 6/12, offer 50/55, evidence 309/349, thread 78/154, memory-notes 5/34 |
-| dreaming@1 | 20 | 800 | 372 | 598 | 0 | 0 | thread 363/589, commitments 9/12 |
-| lead@1 | 203 | 1500 | 144 | 208 | 0 | 0 | goal 39/42, pipeline 30/44, commitments 37/99, due 25/81, forecasts 14/53 |
-| outreach@1 | 55 | 800 | 130 | 160 | 0 | 0 | prospect 45/69, offer 46/59, template 27/32, history 12/56 |
-| pilot@1 | 6 | 1200 | 42 | 79 | 0 | 0 | pilot-terms 14/42, channel 9/18, order 18/19 |
+| conversation@2 | 62 | 1600 | 852 | 1078 | 0 | 0 | rules 472/496, commitments 7/12, offer 42/55, evidence 247/349, thread 81/141, memory-notes 3/34 |
+| dreaming@1 | 31 | 800 | 297 | 508 | 0 | 0 | thread 289/499, commitments 9/12 |
+| lead@1 | 200 | 1500 | 171 | 255 | 0 | 0 | goal 50/53, pipeline 29/39, commitments 54/136, due 25/85, forecasts 14/53 |
+| outreach@1 | 53 | 800 | 128 | 151 | 0 | 0 | prospect 43/60, offer 46/59, template 27/32, history 13/56 |
+| pilot@1 | 3 | 1200 | 41 | 78 | 0 | 0 | pilot-terms 14/42, channel 9/18, order 18/18 |
 | research@1 | 30 | 800 | 249 | 252 | 0 | 0 | company 31/34, fit 218/218 |
 <!-- /table -->
 

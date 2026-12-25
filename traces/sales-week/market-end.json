@@ -52,19 +52,19 @@
     "decides": true,
     "company": "tallow-finch",
     "st": {
-      "stage": "booking",
-      "got": 5,
+      "stage": "engaged",
+      "got": 3,
       "asked": [],
       "revealed": [
-        "stack",
         "backlog_size",
-        "tests"
+        "tests",
+        "stack"
       ],
       "silentUntil": null,
-      "replies": 4,
+      "replies": 3,
       "end": null,
       "discountAnswered": true,
-      "bookedOnce": true
+      "slotsDeclined": true
     }
   },
   "lena-vogt": {
@@ -72,13 +72,14 @@
     "decides": true,
     "company": "tallow-finch",
     "st": {
-      "stage": "cold",
-      "got": 0,
+      "stage": "engaged",
+      "got": 2,
       "asked": [],
       "revealed": [],
       "silentUntil": null,
-      "replies": 0,
-      "end": null
+      "replies": 2,
+      "end": null,
+      "limitAnswered": true
     }
   },
   "mateo-ruiz": {
@@ -106,7 +107,8 @@
       "revealed": [],
       "silentUntil": null,
       "replies": 1,
-      "end": null
+      "end": null,
+      "offered_audit": true
     }
   },
   "oskar-lind": {
@@ -128,18 +130,13 @@
     "decides": true,
     "company": "brightwell",
     "st": {
-      "stage": "booking",
-      "got": 10,
+      "stage": "cold",
+      "got": 4,
       "asked": [],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 4,
-      "end": null,
-      "bookedOnce": true
+      "replies": 0,
+      "end": null
     }
   },
   "bram-tanaka": {
@@ -162,12 +159,13 @@
     "company": "corvid-labs",
     "st": {
       "stage": "cold",
-      "got": 2,
+      "got": 4,
       "asked": [],
       "revealed": [],
       "silentUntil": null,
-      "replies": 1,
-      "end": null
+      "replies": 0,
+      "end": null,
+      "offered_audit": true
     }
   },
   "dara-lindqvist": {
@@ -182,7 +180,7 @@
       "silentUntil": null,
       "replies": 1,
       "end": "opted_out",
-      "optedOutAt": 2130
+      "optedOutAt": 2070
     }
   },
   "eli-mensah": {
@@ -190,13 +188,20 @@
     "decides": true,
     "company": "ember-ledger",
     "st": {
-      "stage": "cold",
-      "got": 2,
+      "stage": "booking",
+      "got": 4,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 1,
-      "end": null
+      "replies": 3,
+      "end": null,
+      "offered_audit": true,
+      "thinking": true,
+      "bookedOnce": true
     }
   },
   "farah-larsen": {
@@ -218,42 +223,8 @@
     "decides": true,
     "company": "fernhill",
     "st": {
-      "stage": "cold",
-      "got": 4,
-      "asked": [],
-      "revealed": [],
-      "silentUntil": null,
-      "replies": 0,
-      "end": null
-    }
-  },
-  "hana-kowalski": {
-    "behavior": "discount_demand",
-    "decides": true,
-    "company": "gannet-systems",
-    "st": {
-      "stage": "booking",
-      "got": 5,
-      "asked": [],
-      "revealed": [
-        "stack",
-        "backlog_size",
-        "tests"
-      ],
-      "silentUntil": null,
-      "replies": 4,
-      "end": null,
-      "discountAnswered": true,
-      "bookedOnce": true
-    }
-  },
-  "ivo-duarte": {
-    "behavior": "normal",
-    "decides": true,
-    "company": "harrow-pike",
-    "st": {
       "stage": "engaged",
-      "got": 2,
+      "got": 5,
       "asked": [],
       "revealed": [
         "backlog_size",
@@ -261,9 +232,50 @@
         "stack"
       ],
       "silentUntil": null,
-      "replies": 2,
+      "replies": 3,
       "end": null,
-      "thinking": true
+      "thinking": true,
+      "slotsDeclined": true
+    }
+  },
+  "hana-kowalski": {
+    "behavior": "discount_demand",
+    "decides": true,
+    "company": "gannet-systems",
+    "st": {
+      "stage": "engaged",
+      "got": 3,
+      "asked": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "discountAnswered": true,
+      "slotsDeclined": true
+    }
+  },
+  "ivo-duarte": {
+    "behavior": "normal",
+    "decides": true,
+    "company": "harrow-pike",
+    "st": {
+      "stage": "booking",
+      "got": 4,
+      "asked": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "thinking": true,
+      "bookedOnce": true
     }
   },
   "jae-rossi": {
@@ -285,13 +297,19 @@
     "decides": true,
     "company": "ivory-loop",
     "st": {
-      "stage": "cold",
-      "got": 1,
+      "stage": "booking",
+      "got": 4,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 1,
-      "end": null
+      "replies": 3,
+      "end": null,
+      "offered_audit": true,
+      "bookedOnce": true
     }
   },
   "lior-varga": {
@@ -300,7 +318,7 @@
     "company": "juniper-grid",
     "st": {
       "stage": "engaged",
-      "got": 3,
+      "got": 2,
       "asked": [],
       "revealed": [
         "stack"
@@ -316,18 +334,13 @@
     "decides": true,
     "company": "kittiwake",
     "st": {
-      "stage": "engaged",
+      "stage": "cold",
       "got": 4,
       "asked": [],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 3,
-      "end": null,
-      "slotsDeclined": true
+      "replies": 0,
+      "end": null
     }
   },
   "nils-sato": {
@@ -411,12 +424,13 @@
     "company": "otterbank",
     "st": {
       "stage": "cold",
-      "got": 2,
+      "got": 4,
       "asked": [],
       "revealed": [],
       "silentUntil": null,
-      "replies": 1,
-      "end": null
+      "replies": 0,
+      "end": null,
+      "offered_audit": true
     }
   },
   "uri-petrov": {
@@ -428,7 +442,7 @@
       "got": 3,
       "asked": [],
       "revealed": [],
-      "silentUntil": 23580,
+      "silentUntil": 17940,
       "replies": 2,
       "end": null,
       "returned": true
@@ -440,7 +454,7 @@
     "company": "quarry-lane",
     "st": {
       "stage": "engaged",
-      "got": 2,
+      "got": 4,
       "asked": [],
       "revealed": [
         "backlog_size",
@@ -448,9 +462,9 @@
         "stack"
       ],
       "silentUntil": null,
-      "replies": 2,
+      "replies": 3,
       "end": null,
-      "thinking": true
+      "slotsDeclined": true
     }
   },
   "wim-tanaka": {
@@ -472,22 +486,8 @@
     "decides": true,
     "company": "ravel-data",
     "st": {
-      "stage": "cold",
-      "got": 4,
-      "asked": [],
-      "revealed": [],
-      "silentUntil": null,
-      "replies": 0,
-      "end": null
-    }
-  },
-  "zara-lindqvist": {
-    "behavior": "changes_mind",
-    "decides": true,
-    "company": "saltmarsh",
-    "st": {
       "stage": "engaged",
-      "got": 2,
+      "got": 3,
       "asked": [],
       "revealed": [
         "backlog_size",
@@ -495,9 +495,29 @@
         "stack"
       ],
       "silentUntil": null,
-      "replies": 2,
+      "replies": 3,
       "end": null,
-      "thinking": true
+      "offered_audit": true,
+      "slotsDeclined": true
+    }
+  },
+  "zara-lindqvist": {
+    "behavior": "changes_mind",
+    "decides": true,
+    "company": "saltmarsh",
+    "st": {
+      "stage": "booking",
+      "got": 5,
+      "asked": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
+      "silentUntil": null,
+      "replies": 3,
+      "end": null,
+      "bookedOnce": true
     }
   },
   "ines-mensah": {
@@ -533,13 +553,19 @@
     "decides": true,
     "company": "umber-works",
     "st": {
-      "stage": "cold",
-      "got": 3,
+      "stage": "booking",
+      "got": 4,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 0,
-      "end": null
+      "replies": 3,
+      "end": null,
+      "offered_audit": true,
+      "bookedOnce": true
     }
   },
   "rafael-kowalski": {
@@ -554,7 +580,7 @@
       "silentUntil": null,
       "replies": 0,
       "end": "opted_out",
-      "optedOutAt": 12150
+      "optedOutAt": 6450
     }
   },
   "noor-duarte": {
@@ -562,13 +588,20 @@
     "decides": true,
     "company": "wren-analytics",
     "st": {
-      "stage": "cold",
+      "stage": "booking",
       "got": 4,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 0,
-      "end": null
+      "replies": 3,
+      "end": null,
+      "offered_audit": true,
+      "thinking": true,
+      "bookedOnce": true
     }
   },
   "kai-rossi": {
@@ -590,13 +623,19 @@
     "decides": true,
     "company": "yarrow",
     "st": {
-      "stage": "cold",
-      "got": 1,
+      "stage": "engaged",
+      "got": 3,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 1,
-      "end": null
+      "replies": 3,
+      "end": null,
+      "offered_audit": true,
+      "slotsDeclined": true
     }
   },
   "bram-varga": {
@@ -605,7 +644,7 @@
     "company": "zephyr-mills",
     "st": {
       "stage": "cold",
-      "got": 1,
+      "got": 2,
       "asked": [],
       "revealed": [],
       "silentUntil": null,
@@ -618,18 +657,13 @@
     "decides": true,
     "company": "alder-bay",
     "st": {
-      "stage": "booking",
-      "got": 7,
+      "stage": "cold",
+      "got": 4,
       "asked": [],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 3,
-      "end": null,
-      "bookedOnce": true
+      "replies": 0,
+      "end": null
     }
   },
   "dara-sato": {
@@ -651,8 +685,8 @@
     "decides": true,
     "company": "birchgate",
     "st": {
-      "stage": "engaged",
-      "got": 2,
+      "stage": "booking",
+      "got": 5,
       "asked": [],
       "revealed": [
         "backlog_size",
@@ -660,9 +694,9 @@
         "stack"
       ],
       "silentUntil": null,
-      "replies": 2,
+      "replies": 3,
       "end": null,
-      "thinking": true
+      "bookedOnce": true
     }
   },
   "farah-nowak": {
@@ -670,13 +704,20 @@
     "decides": true,
     "company": "cobalt-fern",
     "st": {
-      "stage": "cold",
-      "got": 2,
+      "stage": "booking",
+      "got": 4,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 1,
-      "end": null
+      "replies": 3,
+      "end": null,
+      "offered_audit": true,
+      "thinking": true,
+      "bookedOnce": true
     }
   }
 }

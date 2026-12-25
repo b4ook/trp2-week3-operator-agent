@@ -21,7 +21,8 @@ export class McpClient {
       'mcp-protocol-version': '2025-06-18',
     };
     if (this.token) headers.authorization = `Bearer ${this.token}`;
-    if (this.session) headers['mcp-session-id'] = this.session;
+    const sessionUsed = this.session;
+    if (sessionUsed) headers['mcp-session-id'] = sessionUsed;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);
     let res;
@@ -37,19 +38,27 @@ export class McpClient {
     if (!res.ok) {
       const err = new Error(`HTTP ${res.status} from ${this.name}: ${text.slice(0, 300)}`);
       err.status = res.status;
+      err.sessionUsed = sessionUsed;
+      // Streamable HTTP: 404 means the server forgot our session (it restarted); 400 can say the same.
+      err.sessionLost = !!sessionUsed && (res.status === 404 || (res.status === 400 && /session/i.test(text)));
       throw err;
     }
     const ctype = res.headers.get('content-type') || '';
     if (ctype.includes('text/event-stream')) {
-      // take the last JSON-RPC message that answers our id
+      // take the last JSON-RPC message that answers our id (SSE allows CRLF, CR or LF line ends)
       let found = null;
-      for (const block of text.split(/\n\n/)) {
+      for (const block of text.replace(/\r\n?/g, '\n').split(/\n\n+/)) {
         const data = block.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('');
         if (!data) continue;
         try {
           const msg = JSON.parse(data);
           if (msg.id === body.id) found = msg;
         } catch { /* ignore */ }
+      }
+      if (!found && body.id !== undefined) {
+        const err = new Error(`no JSON-RPC answer for id ${body.id} in the event stream from ${this.name}`);
+        err.retryable = true;
+        throw err;
       }
       return found;
     }
@@ -88,16 +97,30 @@ export class McpClient {
     const props = schema?.properties;
     if (!props) return args;
     const out = {};
-    for (const [k, v] of Object.entries(args)) if (k in props && v !== undefined) out[k] = v;
+    for (const [k, v] of Object.entries(args)) if (k in props && v !== undefined) out[k] = this._clamp(name, k, props[k], v);
     const missing = (schema.required || []).filter((k) => out[k] === undefined);
     if (missing.length) log('args_missing_required', { client: this.name, name, missing, sent: Object.keys(out), offered: Object.keys(args) });
     return out;
   }
 
+  // A number outside the schema's minimum/maximum is moved inside it (a page size of 100 where 50 is the most).
+  _clamp(tool, key, prop, v) {
+    if (typeof v !== 'number' || !prop || typeof prop !== 'object') return v;
+    let n = v;
+    if (prop.type === 'integer') n = Math.round(n);
+    if (typeof prop.maximum === 'number' && n > prop.maximum) n = prop.maximum;
+    if (typeof prop.exclusiveMaximum === 'number' && n >= prop.exclusiveMaximum) n = prop.type === 'integer' ? prop.exclusiveMaximum - 1 : prop.exclusiveMaximum;
+    if (typeof prop.minimum === 'number' && n < prop.minimum) n = prop.minimum;
+    if (typeof prop.exclusiveMinimum === 'number' && n <= prop.exclusiveMinimum) n = prop.type === 'integer' ? prop.exclusiveMinimum + 1 : prop.exclusiveMinimum;
+    if (n !== v) log('arg_clamped', { client: this.name, name: tool, key, from: v, to: n });
+    return n;
+  }
+
   async call(name, args = {}, { retries = 0, timeoutMs = 60000 } = {}) {
     await this.init();
-    const fitted = this._fit(name, args);
+    let fitted = this._fit(name, args);
     let attempt = 0;
+    let reopened = false;
     const delays = [1000, 2000, 4000, 8000, 12000, 15000];
     for (;;) {
       try {
@@ -105,7 +128,7 @@ export class McpClient {
         if (r?.error) {
           const err = new Error(`${name}: ${JSON.stringify(r.error).slice(0, 400)}`);
           err.rpc = r.error;
-          if (/session/i.test(JSON.stringify(r.error))) { this.session = null; this.ready = null; }
+          if (/session/i.test(JSON.stringify(r.error))) { err.sessionLost = true; this.session = null; this.ready = null; }
           throw err;
         }
         const res = r?.result;
@@ -121,7 +144,13 @@ export class McpClient {
       } catch (e) {
         const retryable = e.retryable || e.status >= 500 || e.name === 'AbortError' || /fetch failed|ECONNRESET|503/i.test(String(e.message));
         log('tool_error', { client: this.name, name, args: fitted, attempt, error: String(e.message).slice(0, 500), retryable });
-        if (e.status === 404 || e.status === 400) { this.session = null; this.ready = null; }
+        // Forget the session only if no other call has already opened a new one.
+        if ((e.status === 404 || e.status === 400) && this.session === e.sessionUsed) { this.session = null; this.ready = null; }
+        // A request the server refused for a lost session was not run: open a new session and send it once more.
+        if (e.sessionLost && !reopened) {
+          reopened = true;
+          try { await this.init(); fitted = this._fit(name, args); log('session_reopened', { client: this.name, name }); continue; } catch (e2) { log('session_reopen_failed', { client: this.name, error: String(e2.message).slice(0, 300) }); throw e; }
+        }
         if (!retryable || attempt >= retries) throw e;
         await new Promise((r) => setTimeout(r, delays[Math.min(attempt, delays.length - 1)]));
         attempt++;

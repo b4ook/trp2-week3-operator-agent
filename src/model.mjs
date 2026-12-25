@@ -47,8 +47,8 @@ export function price(u, tier, flags) {
   return (fresh * p.input + cached * p.cached_input + u.output_tokens * p.output) / 1e6;
 }
 
-// Optional real model for wording only (never for a price, a date or a rule). Off unless
-// OPERATOR_MODEL=claude-cli|anthropic|openrouter is set. The sales week in this repository ran without it.
+// Placeholder for a real model's wording pass. Not implemented: it returns the text unchanged, and
+// no run in this repository called a model (CLAIMS.md, G1).
 export async function polish(text) {
   return text;
 }

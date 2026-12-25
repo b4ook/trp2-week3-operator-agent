@@ -81,8 +81,8 @@ export class Registry {
   // is the newest whose effective_from has passed. That is how an owner's mid-week change applies
   // from the moment it is made, with no code change.
   _current(kind, keys, id, now) {
-    const c = keys.map((k) => this[kind].entries[k]).filter((e) => e && e.id === id && (e.effective_from == null || e.effective_from <= now));
-    c.sort((a, b) => (a.effective_from ?? '').localeCompare(b.effective_from ?? ''));
+    const c = keys.map((k) => this[kind].entries[k]).filter((e) => e && e.id === id && (e.effective_from == null || Date.parse(e.effective_from) <= Date.parse(now)));
+    c.sort((a, b) => (a.effective_from ? Date.parse(a.effective_from) : 0) - (b.effective_from ? Date.parse(b.effective_from) : 0));
     return c.length ? clone(c[c.length - 1]) : null;
   }
   owner(now = '9999') { return this._current('owners', this.release.owners, this.release.owner_id, now); }

@@ -6,7 +6,7 @@
   "crashes": [
     { "day": 3, "at": "11:05", "where": "after_ledger_pending_before_send", "note": "process dies with a message in flight" },
     { "day": 8, "at": "15:10", "where": "after_send_before_ledger_done", "note": "process dies after the mail service took the message, before the ledger said done" },
-    { "day": 16, "at": "10:20", "where": "after_ledger_pending_before_send", "note": "process dies while placing a pilot order" },
+    { "day": 10, "at": "09:00", "where": "order_after_submit_before_ledger_done", "note": "process dies while placing a pilot order: the delivery channel took the order, the ledger still says pending (the first pilot order placed after day 10)" },
     { "day": 23, "at": "09:40", "where": "between_steps", "note": "plain restart" }
   ],
   "second_sweep_runner_from_day": 12
