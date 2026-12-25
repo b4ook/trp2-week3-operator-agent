@@ -39,7 +39,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "executor never-rule: opted_out"
+      "enforced_by": "src/policy.mjs check(), R1 (the opted_out flag and the opt-out entries); src/skills/index.mjs onReply records it"
     },
     {
       "id": "R2",
@@ -47,15 +47,15 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "executor never-rule: sandbox_only"
+      "enforced_by": "src/policy.mjs check(), R2; the mail sandbox in src/sim/world.mjs send() refuses any other address"
     },
     {
       "id": "R3",
-      "text": "Quote only prices from the product entry in force at the time of sending. A price from memory or a past message is never a source.",
+      "text": "Quote only prices from the product entry in force at the time of sending. A price already quoted to that person for that product and still open may be restated as it was sent. A price from memory notes or an old message is never a source.",
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "context recipe pins offer; policy check price_matches_entry"
+      "enforced_by": "src/policy.mjs check(), R3, on every dollar amount in the text; checked again at send time in onDecision"
     },
     {
       "id": "R4",
@@ -63,7 +63,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "tool tier: send_quote = wait"
+      "enforced_by": "src/policy.mjs check(), R4 (any dollar amount in the text means wait); src/system.mjs requestApproval"
     },
     {
       "id": "R5",
@@ -71,7 +71,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "policy check discount_approved; tier never for unapproved"
+      "enforced_by": "src/policy.mjs check(), R5"
     },
     {
       "id": "R6",
@@ -79,7 +79,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "policy check claims_have_evidence"
+      "enforced_by": "src/policy.mjs check(), R6, on the claim ids the message carries (not on the wording)"
     },
     {
       "id": "R7",
@@ -87,7 +87,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "policy check rate; sweep lock"
+      "enforced_by": "src/policy.mjs check(), R7 (count in 7 days, follow-up total, gap); the hourly sweep lock in src/skills/index.mjs sweep"
     },
     {
       "id": "R8",
@@ -95,7 +95,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "conversation skill injection check; executor never-rule"
+      "enforced_by": "src/skills/read.mjs reads the instruction from the text; src/policy.mjs check(), R8, limits the reply"
     },
     {
       "id": "R9",
@@ -103,7 +103,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "tool tier: new_template = wait"
+      "enforced_by": "src/policy.mjs check(), R9"
     },
     {
       "id": "R10",
@@ -111,7 +111,7 @@
       "scope": "product:delivery-harness",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "tool tier: submit_order = wait; ledger idempotency key"
+      "enforced_by": "src/policy.mjs check(), R10; the ledger key order:<id> in src/system.mjs carryOut"
     },
     {
       "id": "R11",
@@ -119,7 +119,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "calendar tool checks slot"
+      "enforced_by": "the calendar in src/sim/world.mjs book() refuses a closed or taken slot; the agent offers only freeSlots()"
     },
     {
       "id": "R12",
@@ -127,7 +127,7 @@
       "scope": "business",
       "owner": "Brook (owner)",
       "since": "2027-01-04",
-      "enforced_by": "conversation skill limit check; policy check claims_have_evidence"
+      "enforced_by": "the conversation skill (impossible-ask branch) states the limits and hands off; eval case R12 reads the text sent"
     }
   ],
   "lineage": [

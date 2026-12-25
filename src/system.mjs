@@ -10,6 +10,10 @@ import { route, usage, price } from './model.mjs';
 import { check } from './policy.mjs';
 import { tokens, iso, dayOf, shortSha } from './util.mjs';
 import * as skills from './skills/index.mjs';
+import { readReply } from './skills/read.mjs';
+
+// Who decides is read from the job title the market lists (public), until a reply says otherwise.
+export const DECIDER = /\b(cto|ceo|founder|vp|vice president|head of|director|managing partner|owner)\b/i;
 
 export class Crash extends Error { constructor(where) { super(`simulated crash: ${where}`); this.where = where; } }
 
@@ -20,7 +24,7 @@ export class System {
     this.flags = this.registry.release.flags;
     this.store = new Store(dir);
     this.tracer = new Tracer(`${dir}/trace.jsonl`);
-    this.tracer.n = this.store.s.checkpoint.step || 0;
+
     this.world = world;
     this.crashPlan = crashPlan; // [{at, where, fired}]
     this.costs = this.store.s.costs || (this.store.s.costs = {});
@@ -32,7 +36,7 @@ export class System {
 
   soloTokens(provided) {
     let t = tokens(JSON.stringify({ rules: provided.rules || '', offer: provided.offer || '', evidence: provided.evidence || '' }));
-    for (const p of Object.values(this.world.people)) {
+    for (const p of this.peopleIds().map((id) => ({ id }))) {
       const es = this.store.all('prospect', p.id).filter((e) => e.key === 'message_sent' || e.key === 'message_received' || e.key.startsWith('fact:') || e.key === 'commitment');
       if (es.length) t += tokens(es.map((e) => JSON.stringify(e.value)).join('\n'));
     }
@@ -40,8 +44,31 @@ export class System {
   }
 
   // ---------- helpers skills use ----------
-  person(id) { return this.world.people[id]; }
-  company(id) { return this.world.companies[id]; }
+  // The agents see only what a real seller would: a person's name, job title, address and company,
+  // and a company's public profile. The market's hidden traits (behaviour, who really decides,
+  // whether they will sign) stay inside the world.
+  person(id) {
+    const p = this.world.people[id];
+    if (!p) return null;
+    const learned = this.store.current('prospect', id, 'decides')?.value;
+    return { id: p.id, name: p.name, role: p.role, email: p.email, company_id: p.company_id, decides: learned ?? DECIDER.test(p.role || '') };
+  }
+  personByEmail(email) { const p = Object.values(this.world.people).find((x) => x.email === email); return p ? this.person(p.id) : null; }
+  peopleIds() { return Object.keys(this.world.people); }
+  company(id) {
+    const c = this.world.companies[id];
+    if (!c) return null;
+    return { id: c.id, name: c.name, public_profile: c.public_profile, people: c.people, arrives_day: c.arrives_day, engineers: c.public_profile?.engineers, builds: c.public_profile?.builds };
+  }
+  companyIds() { return Object.keys(this.world.companies); }
+  // Re-run the policy check on an action decided earlier (a retry, a reconcile, an approved action
+  // at send time). An action the owner approved keeps its approval; everything else is checked again.
+  recheck(agentId, a) {
+    const record = this.registry.agent(String(agentId).split('@')[0]);
+    const pol = check(a, { record, store: this.store, registry: this.registry, now: this.nowIso(), nowMin: this.now, flags: this.flags, prospect: a.prospect_id ? this.person(a.prospect_id) : null });
+    if (pol.tier === 'wait' && a.approved_by) return { tier: 'act_tell', reasons: [...pol.reasons, `approved by the owner (${a.approved_by})`] };
+    return pol;
+  }
   nowIso() { return iso(this.now); }
 
   maybeCrash(where) {
@@ -50,7 +77,7 @@ export class System {
   }
 
   // One agent step. `decide` is the agent's skill: (ctx, sys) -> { actions, notes, out_tokens, reason }.
-  step(agentId, trigger, provided, decide, { prospect = null, skill = null } = {}) {
+  step(agentId, trigger, provided, decide, { prospect = null, skill = null, tier_override = null } = {}) {
     const record = this.registry.agent(agentId);
     // Budget: the owner's daily model limit, as the meter counts it. At the limit, agent steps stop
     // for the day (the reply handler, opt-outs and owner decisions are not agent steps and go on).
@@ -62,7 +89,9 @@ export class System {
       return { ctx: null, decision: { actions: [] }, results: [] };
     }
     if (spent >= 0.8 * limit && !this.store.s[`alert80:${day}`]) { this.store.s[`alert80:${day}`] = true; this.tracer.write({ at: this.nowIso(), trigger: 'cost', agent: 'cost-meter', decision: `80% of the daily model limit used ($${spent.toFixed(2)} of $${limit}); posted to ${this.registry.owner(this.nowIso()).contact.reports_channel}`, actions: [] }); }
-    const { tier, floor_read, floor_value } = route(record, skill, this.flags);
+    const routed = route(record, skill, this.flags);
+    const { floor_read, floor_value } = routed;
+    const tier = tier_override || routed.tier;
     const ctx = assemble(record.context_recipe, provided, { tier });
     const decision = decide(ctx, this);
     // Measured for the one-agent-or-several decision: what one agent with the whole picture would
@@ -146,7 +175,7 @@ export class System {
 
   recordCall(p, a) {
     this.setStage(p.id, 'call_booked', 'calendar');
-    this.store.remember({ scope: 'prospect', subject: p.id, key: 'call', value: { slot: iso(a.slot), slot_min: a.slot, qualified: a.qualified, why: a.qualified_why }, source: 'calendar booking', at: this.nowIso() });
+    this.store.remember({ scope: 'prospect', subject: p.id, key: 'call', value: { slot: iso(a.slot), slot_min: a.slot, qualified: a.qualified, why: a.qualified_why, product: a.product_id }, source: 'calendar booking', at: this.nowIso() });
   }
 
   setStage(pid, stage, source) { this.store.remember({ scope: 'prospect', subject: pid, key: 'stage', value: stage, source, at: this.nowIso() }); }
@@ -158,7 +187,7 @@ export class System {
     if (existing) return { done: false, waiting: true, approval: key, duplicate_prevented: true };
     const p = a.prospect_id ? this.person(a.prospect_id) : null;
     const product = a.product_id ? this.registry.product(a.product_id, this.nowIso()) : null;
-    const req = { key, type: a.tool === 'send_message' && a.template ? 'new_template' : a.tool === 'submit_order' ? 'submit_order' : a.discount_pct != null ? 'offer_discount' : a.kind === 'pilot_terms' ? 'pilot_terms' : 'send_quote', template: a.template, price_usd: a.price_usd, price_ok: product ? [product.offer.unit_price_usd, product.offer.pilot?.price_usd].includes(a.price_usd) || (this.store.all('prospect', p?.id, 'commitment').some((c) => c.value.open && c.value.price_usd === a.price_usd)) : true, terms_ok: a.terms_ok, to: p?.email, summary: a.subject };
+    const req = { key, type: a.tool === 'send_message' && a.template ? 'new_template' : a.tool === 'submit_order' ? 'submit_order' : a.discount_pct != null ? 'offer_discount' : a.kind === 'pilot_terms' ? 'pilot_terms' : 'send_quote', template: a.template, price_usd: a.price_usd, terms_ok: a.terms_ok, to: p?.email, summary: a.subject, body: a.body || '', request_text: a.order?.request_text || '', client_email: a.order ? p?.email : null };
     this.store.s.approvals[key] = { state: 'waiting', agentId, action: a, reasons: pol.reasons, requested_at: this.nowIso() };
     this.store.save();
     this.world.requestApproval(req, this.now);
@@ -168,7 +197,8 @@ export class System {
   // ---------- events from the world ----------
   handle(ev) {
     if (ev.id && this.store.seen(ev.id)) { this.tracer.write({ at: this.nowIso(), trigger: ev.kind, agent: 'executor', decision: `duplicate event ${ev.id} dropped`, actions: [], duplicate_event: true }); return; }
-    skills.route(this, ev);
+    // a mail is read from its text alone (src/skills/read.mjs); the world's own notes on it are dropped
+    skills.route(this, ev.kind === 'reply.received' ? readReply(ev, this) : ev);
     if (ev.id) this.store.markSeen(ev.id, this.now); // after handling: a crash mid-event means the event comes again
   }
 
@@ -179,7 +209,12 @@ export class System {
       let found = null;
       if (v.kind === 'mail') found = this.world.lookup(key);
       if (v.kind === 'order') found = this.world.orders[v.detail.order_id] ? { accepted: true, product_id: this.world.orders[v.detail.order_id].product_id } : null;
-      if (found) { this.store.ledgerDone(key, { reconciled: true, message_id: found.message_id || null }, this.now); }
+      if (found) {
+        this.store.ledgerDone(key, { reconciled: true, message_id: found.message_id || null }, this.now);
+        // the service has it, so what a send writes to memory must be written now (quote, stage, call)
+        const a = v.detail.action;
+        if (v.kind === 'mail' && a) { const p = this.person(a.prospect_id); if (a.tool === 'book_call') this.recordCall(p, a); this.afterSend(p, a, found); }
+      }
       else this.store.s.retry = [...(this.store.s.retry || []), { key, action: v.detail.action, agentId: v.detail.agentId, at: this.now, reconcile: true }];
       this.tracer.write({ at: this.nowIso(), trigger: 'restart', agent: 'executor', decision: `reconciled pending ${v.kind} ${key}: ${found ? 'the service has it, marked done, not resent' : 'the service does not have it, will retry with the same key'}`, actions: [], recovery: { key, kind: v.kind, found: !!found } });
     }

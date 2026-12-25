@@ -24,7 +24,8 @@
     "reply_handler_marks_text_stop": false,
     "sender_checks_optout_list": false,
     "sweep_lock": false,
-    "price_check": false
+    "price_check": false,
+    "followup_rate_check": false
   },
   "why": "The design as the interim world describes it, with the four interim failure causes present."
 }

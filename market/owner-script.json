@@ -25,7 +25,10 @@
       "at": "10:00",
       "kind": "template.edit",
       "template": "followup-v1",
-      "edit": "Shorter: two sentences, no 'just checking in', one concrete ask."
+      "edit": {
+        "note": "Shorter: two sentences, no 'just checking in', one concrete ask.",
+        "text": "Following up once on {name}. Is it worth a short call? A one-word no is fine."
+      }
     },
     {
       "day": 9,
@@ -55,13 +58,13 @@
     },
     {
       "day": 18,
-      "at": "14:00",
+      "at": "13:50",
       "kind": "owner.kill_switch",
       "state": "stop"
     },
     {
       "day": 18,
-      "at": "14:30",
+      "at": "14:40",
       "kind": "owner.kill_switch",
       "state": "resume"
     },

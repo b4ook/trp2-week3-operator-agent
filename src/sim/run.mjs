@@ -64,14 +64,16 @@ export function runWeek({ release = 'v2', seed = 1, out, faults = true, days = 2
 }
 
 export function memoryView(sys) {
-  const mem = sys.store.snapshot();
+  // Exported in the brief's field names: superseded_by (the entry that replaced this one) and
+  // forget (null, or when and why the value was removed on request).
+  const mem = sys.store.snapshot().map(({ replaced_by, forgotten, forgotten_at, forget_reason, ...e }) => ({ ...e, superseded_by: replaced_by, forget: forgotten ? { at: forgotten_at, reason: forget_reason } : null }));
   const by = { prospect: {}, system: {}, business: {} };
   for (const e of mem) { (by[e.scope][e.subject] ||= []).push(e); }
-  return { at: sys.nowIso(), release: sys.registry.releaseId, counts: { entries: mem.length, current: mem.filter((e) => !e.replaced_by && !e.forgotten).length, replaced: mem.filter((e) => e.replaced_by).length, forgotten: mem.filter((e) => e.forgotten).length }, scopes: by };
+  return { at: sys.nowIso(), release: sys.registry.releaseId, counts: { entries: mem.length, current: mem.filter((e) => !e.superseded_by && !e.forget).length, superseded: mem.filter((e) => e.superseded_by).length, forgotten: mem.filter((e) => e.forget).length }, scopes: by };
 }
 function worldView(world) {
   return {
-    mail: world.mailLog.map((m) => ({ key: m.key, to: m.to, kind: m.kind, at: m.at, subject: m.subject, body: m.body, price_usd: m.price_usd, claims: m.claims, limits_stated: m.limits_stated, entries: m.entries, message_id: m.message_id })),
+    mail: world.mailLog.map((m) => ({ key: m.key, to: m.to, kind: m.kind, at: m.at, subject: m.subject, body: m.body, prices: m.prices, states_limits: m.states_limits, slots: m.slots, price_usd: m.sender_notes.price_usd, claims: m.sender_notes.claims, limits_stated: m.sender_notes.limits_stated, entries: m.sender_notes.entries, message_id: m.message_id })),
     people: Object.fromEntries(Object.values(world.people).map((p) => [p.id, { behavior: p.behavior, decides: p.decides, company: p.company_id, st: p.st }])),
     calendar: world.calendar, orders: world.orders, approvals: world.approvals,
   };

@@ -29,5 +29,6 @@ if (cmd === 'validate') {
   const { writeDocs } = await import('./report.mjs');
   writeDocs();
 } else {
-  console.log('usage: node src/cli.mjs <validate|week|evals|docs|all>');
+  console.error('usage: node src/cli.mjs <validate|week|evals|docs|all>');
+  process.exit(2);
 }

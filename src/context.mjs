@@ -12,8 +12,9 @@ export function assemble(recipe, provided, { tier }) {
     let text = provided[src.name] ?? '';
     if (typeof text !== 'string') text = JSON.stringify(text);
     let t = tokens(text);
-    if (t > src.max_tokens) { text = cut(text, src.max_tokens); t = tokens(text); }
-    return { name: src.name, from: src.from, priority: src.priority, text, tokens: t, dropped: false, cut: false };
+    let wasCut = false;
+    if (t > src.max_tokens) { text = cut(text, src.max_tokens); t = tokens(text); wasCut = true; }
+    return { name: src.name, from: src.from, priority: src.priority, text, tokens: t, dropped: false, cut: wasCut };
   });
   let total = parts.reduce((a, p) => a + p.tokens, 0);
   for (const p of parts) {

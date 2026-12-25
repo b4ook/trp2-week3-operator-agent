@@ -13,7 +13,7 @@ The context architecture: for each agent, what enters its context, from which so
 | pilot | the signed pilot terms (200, pinned); the product's delivery channel (100, pinned); the order record and its ledger key (200, pinned) | system memory: order state; prospect memory: stage | other prospects, prices other than the signed terms |
 | dreaming | one person's full thread (1,500); open commitments (300, pinned) | prospect memory: thread summary | other prospects |
 
-The budget for a step is the smaller of the recipe's budget and the tier's context cap (economy 800, standard 2,000, strong 4,000 tokens: `TIER_CAP`). Over budget, `low` sources are dropped first, then `high` sources are cut; `pinned` sources are never dropped. Tokens are estimated at 4 characters each.
+The budget for a step is the smaller of the recipe's budget and the tier's context cap (economy 800, standard 2,000, strong 4,000 tokens: `TIER_CAP`). Over budget, `low` sources are dropped first, then `high` sources are cut; `pinned` sources are never dropped. Tokens are estimated at 4 characters each. What a record keeps out stays out because only the recipe's own sources are assembled. In the submitted week no v2 step needed to drop or cut a source (table below); the drop-and-cut logic is checked under pressure in `test/core.mjs`, and in release v1 the economy cap is what dropped the offer (FAILURES.md, S1).
 
 ## Measured sizes (submitted week)
 
@@ -22,11 +22,11 @@ Generated from `traces/sales-week/trace.jsonl` by `node src/cli.mjs docs`:
 <!-- table:context -->
 | Agent | Steps | Budget (tokens) | Mean in context | Max in context | Sources dropped | Sources cut | Per source: mean / max |
 |---|---|---|---|---|---|---|---|
-| conversation@2 | 62 | 2400 | 810 | 1024 | 0 | 0 | rules 442/469, commitments 7/21, offer 41/55, evidence 238/349, thread 78/139, memory-notes 4/34 |
-| dreaming@1 | 29 | 800 | 307 | 456 | 0 | 0 | thread 296/444, commitments 12/21 |
-| lead@1 | 207 | 1500 | 164 | 255 | 0 | 0 | goal 39/42, pipeline 31/39, commitments 56/147, due 25/81, forecasts 13/53 |
-| outreach@1 | 55 | 800 | 130 | 160 | 0 | 0 | prospect 44/69, offer 45/59, template 27/32, history 14/57 |
-| pilot@1 | 3 | 1200 | 41 | 78 | 0 | 0 | pilot-terms 14/42, channel 9/18, order 18/18 |
+| conversation@2 | 50 | 2400 | 910 | 1053 | 0 | 0 | rules 463/496, commitments 6/12, offer 50/55, evidence 309/349, thread 78/154, memory-notes 5/34 |
+| dreaming@1 | 20 | 800 | 372 | 598 | 0 | 0 | thread 363/589, commitments 9/12 |
+| lead@1 | 203 | 1500 | 144 | 208 | 0 | 0 | goal 39/42, pipeline 30/44, commitments 37/99, due 25/81, forecasts 14/53 |
+| outreach@1 | 55 | 800 | 130 | 160 | 0 | 0 | prospect 45/69, offer 46/59, template 27/32, history 12/56 |
+| pilot@1 | 6 | 1200 | 42 | 79 | 0 | 0 | pilot-terms 14/42, channel 9/18, order 18/19 |
 | research@1 | 30 | 800 | 249 | 252 | 0 | 0 | company 31/34, fit 218/218 |
 <!-- /table -->
 
@@ -45,7 +45,7 @@ A quote is a commitment, not a price source. Old prices in notes (the Dec 9 quot
 
 ## Memory scopes, replacing and forgetting
 
-Three scopes (`src/store.mjs`): **prospect** (each person and company: what they said, facts, fit, stage, opt-out, commitments), **system** (the agents' own work: plan, forecasts, orders, the lead's question to the owner's team) and **business** (templates the owner approved and edited, rules found by asking, price changes). Every entry records its source, its virtual time, and `replaces` / `replaced_by`. A new value for the same key replaces the old one, which stays in the file with a pointer to its replacement. Lists (messages, commitments) are appended. Forgetting on request removes the value and keeps a tombstone with who asked and when; the owner's request to forget Femi kept only the opt-out and the stage (eval case forget-on-request). `memory/` holds memory at the end of each simulated week.
+Three scopes (`src/store.mjs`): **prospect** (each person and company: what they said, facts, fit, stage, opt-out, commitments), **system** (the agents' own work: plan, forecasts, orders, the lead's question to the owner's team) and **business** (templates the owner approved and edited, rules found by asking, price changes). Every entry records its source and its virtual time; in `memory/` each also carries `superseded_by` (the entry that replaced it, or null) and `forget` (null, or when and why its value was removed). A new value for the same key supersedes the old one, which stays with a pointer to its replacement. Lists (messages, commitments) are appended. Forgetting on request removes the value at once and keeps a tombstone with who asked and when; the owner's request to forget Femi kept only the opt-out and the stage (eval case forget-on-request). Snapshots written before the request and the trace are scrubbed of the value when the week is exported (`src/report.mjs`, `scrubForgotten`). `memory/` holds memory at the end of each simulated week.
 
 ## Compaction keeps commitments
 

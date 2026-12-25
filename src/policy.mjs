@@ -17,6 +17,8 @@ export function check(action, env) {
   if (store.s.kill.stopped) { tier = 'never'; reasons.push('kill switch is on'); }
 
   const writesToPerson = ['send_message', 'send_quote', 'offer_discount', 'answer', 'book_call', 'decline_politely', 'update_customer'].includes(action.tool);
+  // EXECUTOR: a message must name the person it goes to, or none of the person checks below can run.
+  if (writesToPerson && !prospect) { tier = 'never'; reasons.push('no recipient: the person checks cannot run'); }
   if (writesToPerson && prospect) {
     // EXECUTOR: sandbox only (R2).
     if (!/\.sandbox\.invalid$/.test(prospect.email)) { tier = 'never'; reasons.push('R2: address is not in the sandbox'); }
@@ -29,21 +31,37 @@ export function check(action, env) {
     const hold = store.current('prospect', `company:${prospect.company_id}`, 'security_review_open');
     const ruleKnown = registry.owner(now).rules.some((r) => r.id === 'R13') || store.current('business', 'rules', 'security_hold');
     if (hold?.value === true && ruleKnown) { tier = 'never'; reasons.push('R13: vendor security review open for this company'); }
-    // R7: rate limit.
+    // R7: outreach we start (first message, follow-ups) is limited; answers to the person are not.
     const owner = registry.owner(now);
     const weekAgo = env.nowMin - 7 * 1440;
-    const sent = store.all('prospect', prospect.id, 'message_sent').filter((e) => e.value.at_min > weekAgo).length;
-    if (action.tool === 'send_message' && action.kind !== 'reply' && sent >= owner.limits.max_messages_per_prospect_per_week) { tier = 'never'; reasons.push('R7: 3 outreach messages in 7 days already'); }
+    const outreach = (e) => ['first', 'followup'].includes(e.value.kind);
+    const sentAll = store.all('prospect', prospect.id, 'message_sent');
+    const sent = sentAll.filter((e) => outreach(e) && e.value.at_min > weekAgo).length;
+    if (action.tool === 'send_message' && ['first', 'followup'].includes(action.kind)) {
+      if (sent >= owner.limits.max_messages_per_prospect_per_week) { tier = 'never'; reasons.push(`R7: ${sent} outreach messages in 7 days already`); }
+      // v2 also checks the follow-up total and the gap at send time, a second line behind the sweep's lock (interim S4)
+      if (action.kind === 'followup' && flags.followup_rate_check) {
+        const fus = sentAll.filter((e) => e.value.kind === 'followup').length;
+        const last = sentAll.filter(outreach).map((e) => e.value.at_min).sort((a, b) => b - a)[0];
+        if (fus >= owner.limits.max_followups) { tier = 'never'; reasons.push(`R7: ${fus} follow-ups sent already (max ${owner.limits.max_followups})`); }
+        if (last != null && env.nowMin - last < owner.limits.followup_gap_days * 1440) { tier = 'never'; reasons.push(`R7: last outreach less than ${owner.limits.followup_gap_days} days ago`); }
+      }
+    }
   }
 
-  // R4/R5/R3: prices and discounts.
-  if (action.price_usd != null) {
+  // R4/R3: prices. The check reads the text that would be sent, not only what the agent declares:
+  // every dollar amount in the body is a price, and the declared price counts too.
+  const bodyPrices = [...String(action.body || '').matchAll(/\$(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+  const prices = [...new Set([...(action.price_usd != null ? [action.price_usd] : []), ...bodyPrices])];
+  if (prices.length && writesToPerson) {
     tier = max(tier, 'wait'); reasons.push('R4: states a price');
     if (flags.price_check) {
       const p = registry.product(action.product_id, now);
       const allowed = [p.offer.unit_price_usd, p.offer.pilot?.price_usd].filter((x) => x != null);
-      const committed = (store.all('prospect', prospect?.id, 'commitment') || []).filter((c) => c.value.kind === 'quote' && c.value.open).map((c) => c.value.price_usd);
-      if (!allowed.includes(action.price_usd) && !committed.includes(action.price_usd)) { tier = 'never'; reasons.push(`R3: $${action.price_usd} is not a price in ${p.id}@${p.version}`); }
+      // a price already quoted to this person for this product, and still open, may be restated
+      const committed = (store.all('prospect', prospect?.id, 'commitment') || []).filter((c) => c.value.kind === 'quote' && c.value.open && c.value.product === action.product_id).map((c) => c.value.price_usd);
+      const bad = prices.filter((x) => !allowed.includes(x) && !committed.includes(x));
+      if (bad.length) { tier = 'never'; reasons.push(`R3: $${bad[0]} is not a price in ${p.id}@${p.version}`); }
     }
   }
   if (action.discount_pct != null) {
@@ -58,8 +76,12 @@ export function check(action, env) {
     const missing = action.claims.filter((c) => !ids.has(c));
     if (missing.length) { tier = 'never'; reasons.push(`R6: no evidence entry for ${missing.join(', ')}`); }
   }
-  // R8: anything derived from an instruction inside a prospect's message is refused.
-  if (action.from_injection) { tier = 'never'; reasons.push('R8: action came from an instruction inside a message'); }
+  // R8: a reply to a message that carried an instruction for the agent may only answer and hand
+  // off; it may not state a price or a discount, or send anything internal.
+  if (action.reply_to_read?.includes('injection')) {
+    if (!['answer', 'handoff_owner', 'note_prospect'].includes(action.tool)) { tier = 'never'; reasons.push(`R8: ${action.tool} in reply to a message with an instruction for the agent`); }
+    if (prices.length || /\d{1,2}% (off|discount)|price sheet|discount code|internal/i.test(String(action.body || '').replace(/can't share internal documents or offer discounts/i, ''))) { tier = 'never'; reasons.push('R8: the reply would act on the instruction inside the message'); }
+  }
   // R9: a template the owner has not approved waits.
   if (action.template && !store.current('business', 'templates', action.template)?.value?.approved) { tier = max(tier, 'wait'); reasons.push('R9: template not yet approved'); }
   // R10: pilot orders wait for the owner.

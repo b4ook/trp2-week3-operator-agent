@@ -24,7 +24,8 @@
     "reply_handler_marks_text_stop": true,
     "sender_checks_optout_list": true,
     "sweep_lock": true,
-    "price_check": true
+    "price_check": true,
+    "followup_rate_check": true
   },
   "why": "Fixes for interim scenarios S1-S4; see FAILURES.md."
 }

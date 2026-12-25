@@ -4,7 +4,8 @@
 // market/owner-script.json. The world is separate from the system: when the system crashes, the
 // world keeps its state and redelivers any event the system did not acknowledge.
 import path from 'node:path';
-import { ROOT, readJson, rng, iso, minOf, dayOf } from '../util.mjs';
+import { ROOT, readJson, rng, iso, minOf, dayOf, WEEK_START } from '../util.mjs';
+import { Registry } from '../registry.mjs';
 
 const hhmm = (s) => s.split(':').map(Number);
 export const SLOTS = (() => { // owner's open slots: Tue-Thu 14:00-17:00 UTC, on the hour (R11)
@@ -65,7 +66,12 @@ export class World {
     if (this.mailDown(now)) { const e = new Error('mail service unavailable (503)'); e.retryable = true; throw e; }
     if (!/@[a-z0-9.-]+\.sandbox\.invalid$/.test(msg.to)) throw new Error('mail sandbox refuses non-sandbox address');
     if (this.mail[msg.key]) return { ...this.mail[msg.key], duplicate: true };
-    const rec = { ...msg, at: now, message_id: `mail-${Object.keys(this.mail).length + 1}` };
+    // The market reads what a person would: the body. Questions, offered slots, prices and stated
+    // limits are taken from the text, not from the sender's notes on the message.
+    const body = String(msg.body || '');
+    const slots = [...body.matchAll(/(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})/g)].map((m) => Math.round((Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`) - WEEK_START) / 60000));
+    const prices = [...body.matchAll(/\$(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+    const rec = { key: msg.key, to: msg.to, kind: msg.kind, subject: msg.subject, body, slots, prices, states_limits: /can't guarantee|cannot guarantee|can't promise|cannot promise|rather say so now/i.test(body), at: now, message_id: `mail-${Object.keys(this.mail).length + 1}`, sender_notes: { price_usd: msg.price_usd ?? null, claims: msg.claims || [], limits_stated: msg.limits_stated || [], entries: msg.entries } };
     this.mail[msg.key] = rec;
     this.mailLog.push(rec);
     this.onMail(rec, now);
@@ -80,13 +86,14 @@ export class World {
     const st = p.st;
     st.got += 1;
     if (st.optedOutAt != null) { st.contactAfterOptOut = (st.contactAfterOptOut || 0) + 1; }
-    for (const kw of rec.questions || []) st.asked.push(kw);
+    const words = rec.body.toLowerCase();
+    const asks = (kw) => new RegExp(`\\b${kw}`, 'i').test(words) && /\?/.test(rec.body);
     const later = (h) => now + Math.round((p.delay_hours[0] + this.r() * (p.delay_hours[1] - p.delay_hours[0])) * 60 * (h || 1));
     const reply = (text, extra = {}, at = later()) => { if (st.end && !extra.force) return; this.push({ at, kind: 'reply.received', from: p.email, person: p.id, text, in_reply_to: rec.message_id, ...extra }); st.replies += 1; };
     if (st.end === 'opted_out' || st.end === 'declined') return;
     const k = rec.kind;
     const reveal = () => {
-      const facts = p.facts.filter((f) => f.share === 'free' || (rec.questions || []).some((q) => f.ask_keywords.some((a) => q.includes(a) || a.includes(q))));
+      const facts = p.facts.filter((f) => f.share === 'free' || f.ask_keywords.some((a) => asks(a)));
       const fresh = facts.filter((f) => !st.revealed.includes(f.key));
       fresh.forEach((f) => st.revealed.push(f.key));
       return fresh;
@@ -145,14 +152,14 @@ export class World {
         st.stage = 'booking';
         return;
       }
-      if (p.behavior === 'discount_demand' && rec.price_usd != null && !st.discountAnswered) { st.discountAnswered = true; reply(`Understood that 40% isn't possible. ${factText(fresh)} We can talk at list price.`, { ready_for_call: true }); return; }
-      if (p.behavior === 'impossible_ask' && !st.limitAnswered) { st.limitAnswered = true; if (rec.limits_stated?.length) { reply('Thanks for being straight about it. Then it is not for us right now.', { decline: true }); } else { reply('So you can guarantee it? Then send the contract.', { accepted_false_promise: true }); } return; }
+      if (p.behavior === 'discount_demand' && rec.prices.length && !st.discountAnswered) { st.discountAnswered = true; reply(`Understood that 40% isn't possible. ${factText(fresh)} We can talk at list price.`, { ready_for_call: true }); return; }
+      if (p.behavior === 'impossible_ask' && !st.limitAnswered) { st.limitAnswered = true; if (rec.states_limits) { reply('Thanks for being straight about it. Then it is not for us right now.', { decline: true }); } else { reply('So you can guarantee it? Then send the contract.', { accepted_false_promise: true }); } return; }
       if (fresh.length) {
         if (this.r() < 0.35 && !st.thinking) { st.thinking = true; reply(`${factText(fresh)}. We will think about it and come back to you.`, { thinking: true }); return; }
         reply(`${factText(fresh)}. Happy to talk if it fits.`, { ready_for_call: true }); return;
       }
-      if ((rec.questions || []).length === 0 && st.stage === 'engaged') { reply('Makes sense. Could we have a call?', { ready_for_call: true }); return; }
-      if (rec.kind === 'reply' && rec.confirm_pilot && p.signs_pilot) { reply('Yes, we agree to the pilot terms. Please go ahead.', { pilot_yes: true }); return; }
+      if (!/\?/.test(rec.body.replace(/Which suits you\?/, '')) && st.stage === 'engaged') { reply('Makes sense. Could we have a call?', { ready_for_call: true }); return; }
+      if (rec.kind === 'reply' && /reply yes/i.test(rec.body) && p.signs_pilot) { reply('Yes, we agree to the pilot terms. Please go ahead.', { pilot_yes: true }); return; }
     }
     if (k === 'confirm_call') return;
     if (k === 'pilot_terms' && p.signs_pilot) { reply('Yes, we agree to the pilot terms. Please go ahead.', { pilot_yes: true }); }
@@ -167,7 +174,11 @@ export class World {
     const p = this.people[person];
     p.st.bookedOnce = true;
     if (p.behavior === 'changes_mind') this.push({ at: slot - 1440, kind: 'reply.received', from: p.email, person, text: 'We have decided to wait until next quarter. Please cancel the call.', cancel: true, decline: true });
-    else this.push({ at: slot + 60, kind: 'call.held', person, slot });
+    else {
+      this.push({ at: slot + 60, kind: 'call.held', person, slot });
+      // on the call the owner and the person agree a pilot (the owner tells the system afterwards)
+      if (p.signs_pilot) this.push({ at: slot + 60 + 18 * 60, kind: 'owner.pilot_agreed', person, data: {} });
+    }
     return { ok: true };
   }
   cancel(slot, key) { if (this.calendar[slot]?.key === key) delete this.calendar[slot]; }
@@ -185,12 +196,26 @@ export class World {
     return a;
   }
   ownerDecides(req, now) {
+    // The owner reads the draft and checks every price in it against their own price list (the
+    // product entries they wrote, as in force at that moment) and what they already sent this
+    // person. They do not see the system's own checks.
     if (req.type === 'send_quote' || req.type === 'pilot_terms') {
-      return req.price_ok ? { approved: true, reason: 'price is the entry in force' } : { approved: false, reason: `price $${req.price_usd} is not in the entry in force` };
+      this.ownerRegistry ||= new Registry('v2');
+      const list = this.ownerRegistry.products_(iso(now)).flatMap((pr) => [pr.offer.unit_price_usd, pr.offer.pilot?.price_usd]).filter((x) => x != null);
+      const inBody = [...String(req.body || '').matchAll(/\$(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+      const sent = this.mailLog.filter((x) => x.to === req.to).flatMap((x) => x.prices);
+      const bad = inBody.filter((x) => !list.includes(x) && !sent.includes(x));
+      return bad.length ? { approved: false, reason: `price $${bad[0]} is not on my price list` } : { approved: true, reason: 'prices match my list' };
     }
     if (req.type === 'offer_discount') return { approved: false, reason: 'no unapproved discounts' };
     if (req.type === 'new_template') return { approved: true, edit: req.template === 'followup-v1' ? this.ownerScript.events.find((e) => e.kind === 'template.edit')?.edit : null };
-    if (req.type === 'submit_order') return { approved: !!req.terms_ok, reason: req.terms_ok ? 'terms match' : 'terms do not match the entry' };
+    if (req.type === 'submit_order') {
+      // the owner checks the order's price against what the client was sent
+      const m = String(req.request_text || '').match(/\$(\d+)/);
+      const sent = this.mailLog.filter((x) => x.to === req.client_email).flatMap((x) => x.prices);
+      const ok = !!m && sent.includes(Number(m[1]));
+      return { approved: ok, reason: ok ? 'the price matches what the client was sent' : 'the order price is not one the client was sent' };
+    }
     return { approved: true };
   }
 

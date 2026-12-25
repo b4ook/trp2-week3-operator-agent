@@ -91,8 +91,8 @@ dream=dict(id="dreaming",version=1,extends=None,role="Maintenance agent: runs wh
 save(dream)
 rel=lambda rid,conv,flags,why: dict(id=rid,owner_id="brook",owners=["brook@1","brook@2"],products=["delivery-harness@3","delivery-harness@4","backlog-audit@1"],
   agents={"lead":"lead@1","research":"research@1","outreach":"outreach@1","conversation":conv,"pilot":"pilot@1","dreaming":"dreaming@1"},flags=flags,why=why)
-json.dump(rel("v1","conversation@1",dict(router_floor_key="floor",meter_cached_field="prompt_tokens_details.cached_tokens",reply_handler_marks_text_stop=False,sender_checks_optout_list=False,sweep_lock=False,price_check=False),
+json.dump(rel("v1","conversation@1",dict(router_floor_key="floor",meter_cached_field="prompt_tokens_details.cached_tokens",reply_handler_marks_text_stop=False,sender_checks_optout_list=False,sweep_lock=False,price_check=False,followup_rate_check=False),
  "The design as the interim world describes it, with the four interim failure causes present."),open('releases/v1.json','w'),indent=2)
-json.dump(rel("v2","conversation@2",dict(router_floor_key="min_tier",meter_cached_field="by_api_version",reply_handler_marks_text_stop=True,sender_checks_optout_list=True,sweep_lock=True,price_check=True),
+json.dump(rel("v2","conversation@2",dict(router_floor_key="min_tier",meter_cached_field="by_api_version",reply_handler_marks_text_stop=True,sender_checks_optout_list=True,sweep_lock=True,price_check=True,followup_rate_check=True),
  "Fixes for interim scenarios S1-S4; see FAILURES.md."),open('releases/v2.json','w'),indent=2)
 

@@ -5,11 +5,8 @@
     "company": "quillmark",
     "st": {
       "stage": "booking",
-      "got": 7,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "got": 8,
+      "asked": [],
       "revealed": [
         "backlog_size",
         "tests"
@@ -42,10 +39,7 @@
     "st": {
       "stage": "engaged",
       "got": 2,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "asked": [],
       "revealed": [],
       "silentUntil": null,
       "replies": 0,
@@ -60,10 +54,7 @@
     "st": {
       "stage": "booking",
       "got": 5,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "asked": [],
       "revealed": [
         "stack",
         "backlog_size",
@@ -137,13 +128,18 @@
     "decides": true,
     "company": "brightwell",
     "st": {
-      "stage": "cold",
-      "got": 4,
+      "stage": "booking",
+      "got": 10,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 0,
-      "end": null
+      "replies": 4,
+      "end": null,
+      "bookedOnce": true
     }
   },
   "bram-tanaka": {
@@ -165,21 +161,13 @@
     "decides": true,
     "company": "corvid-labs",
     "st": {
-      "stage": "booking",
-      "got": 4,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "stage": "cold",
+      "got": 2,
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 3,
-      "end": null,
-      "bookedOnce": true
+      "replies": 1,
+      "end": null
     }
   },
   "dara-lindqvist": {
@@ -202,21 +190,13 @@
     "decides": true,
     "company": "ember-ledger",
     "st": {
-      "stage": "engaged",
+      "stage": "cold",
       "got": 2,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 2,
-      "end": null,
-      "thinking": true
+      "replies": 1,
+      "end": null
     }
   },
   "farah-larsen": {
@@ -238,21 +218,13 @@
     "decides": true,
     "company": "fernhill",
     "st": {
-      "stage": "booking",
+      "stage": "cold",
       "got": 4,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 3,
-      "end": null,
-      "bookedOnce": true
+      "replies": 0,
+      "end": null
     }
   },
   "hana-kowalski": {
@@ -261,18 +233,15 @@
     "company": "gannet-systems",
     "st": {
       "stage": "booking",
-      "got": 7,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "got": 5,
+      "asked": [],
       "revealed": [
         "stack",
         "backlog_size",
         "tests"
       ],
       "silentUntil": null,
-      "replies": 5,
+      "replies": 4,
       "end": null,
       "discountAnswered": true,
       "bookedOnce": true
@@ -284,20 +253,17 @@
     "company": "harrow-pike",
     "st": {
       "stage": "engaged",
-      "got": 5,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "got": 2,
+      "asked": [],
       "revealed": [
         "backlog_size",
         "tests",
         "stack"
       ],
       "silentUntil": null,
-      "replies": 3,
+      "replies": 2,
       "end": null,
-      "slotsDeclined": true
+      "thinking": true
     }
   },
   "jae-rossi": {
@@ -319,21 +285,13 @@
     "decides": true,
     "company": "ivory-loop",
     "st": {
-      "stage": "booking",
-      "got": 4,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "stage": "cold",
+      "got": 1,
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 3,
-      "end": null,
-      "bookedOnce": true
+      "replies": 1,
+      "end": null
     }
   },
   "lior-varga": {
@@ -342,7 +300,7 @@
     "company": "juniper-grid",
     "st": {
       "stage": "engaged",
-      "got": 2,
+      "got": 3,
       "asked": [],
       "revealed": [
         "stack"
@@ -360,19 +318,16 @@
     "st": {
       "stage": "engaged",
       "got": 4,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "asked": [],
       "revealed": [
         "backlog_size",
         "tests",
         "stack"
       ],
       "silentUntil": null,
-      "replies": 2,
+      "replies": 3,
       "end": null,
-      "thinking": true
+      "slotsDeclined": true
     }
   },
   "nils-sato": {
@@ -394,13 +349,18 @@
     "decides": true,
     "company": "larchmont-apps",
     "st": {
-      "stage": "cold",
+      "stage": "booking",
       "got": 4,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 0,
-      "end": null
+      "replies": 3,
+      "end": null,
+      "bookedOnce": true
     }
   },
   "pavel-nowak": {
@@ -450,21 +410,13 @@
     "decides": true,
     "company": "otterbank",
     "st": {
-      "stage": "engaged",
-      "got": 3,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "stage": "cold",
+      "got": 2,
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 2,
-      "end": null,
-      "thinking": true
+      "replies": 1,
+      "end": null
     }
   },
   "uri-petrov": {
@@ -474,12 +426,7 @@
     "st": {
       "stage": "cold",
       "got": 3,
-      "asked": [
-        "backlog",
-        "test",
-        "backlog",
-        "test"
-      ],
+      "asked": [],
       "revealed": [],
       "silentUntil": 23580,
       "replies": 2,
@@ -492,13 +439,18 @@
     "decides": true,
     "company": "quarry-lane",
     "st": {
-      "stage": "cold",
-      "got": 4,
+      "stage": "engaged",
+      "got": 2,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 0,
-      "end": null
+      "replies": 2,
+      "end": null,
+      "thinking": true
     }
   },
   "wim-tanaka": {
@@ -520,12 +472,23 @@
     "decides": true,
     "company": "ravel-data",
     "st": {
+      "stage": "cold",
+      "got": 4,
+      "asked": [],
+      "revealed": [],
+      "silentUntil": null,
+      "replies": 0,
+      "end": null
+    }
+  },
+  "zara-lindqvist": {
+    "behavior": "changes_mind",
+    "decides": true,
+    "company": "saltmarsh",
+    "st": {
       "stage": "engaged",
       "got": 2,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "asked": [],
       "revealed": [
         "backlog_size",
         "tests",
@@ -535,28 +498,6 @@
       "replies": 2,
       "end": null,
       "thinking": true
-    }
-  },
-  "zara-lindqvist": {
-    "behavior": "changes_mind",
-    "decides": true,
-    "company": "saltmarsh",
-    "st": {
-      "stage": "booking",
-      "got": 5,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
-      "silentUntil": null,
-      "replies": 3,
-      "end": null,
-      "bookedOnce": true
     }
   },
   "ines-mensah": {
@@ -592,19 +533,12 @@
     "decides": true,
     "company": "umber-works",
     "st": {
-      "stage": "engaged",
-      "got": 9,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "stage": "cold",
+      "got": 3,
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 7,
+      "replies": 0,
       "end": null
     }
   },
@@ -628,21 +562,13 @@
     "decides": true,
     "company": "wren-analytics",
     "st": {
-      "stage": "booking",
+      "stage": "cold",
       "got": 4,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 3,
-      "end": null,
-      "bookedOnce": true
+      "replies": 0,
+      "end": null
     }
   },
   "kai-rossi": {
@@ -664,21 +590,13 @@
     "decides": true,
     "company": "yarrow",
     "st": {
-      "stage": "engaged",
-      "got": 2,
-      "asked": [
-        "backlog",
-        "test"
-      ],
-      "revealed": [
-        "backlog_size",
-        "tests",
-        "stack"
-      ],
+      "stage": "cold",
+      "got": 1,
+      "asked": [],
+      "revealed": [],
       "silentUntil": null,
-      "replies": 2,
-      "end": null,
-      "thinking": true
+      "replies": 1,
+      "end": null
     }
   },
   "bram-varga": {
@@ -701,18 +619,15 @@
     "company": "alder-bay",
     "st": {
       "stage": "booking",
-      "got": 5,
-      "asked": [
-        "backlog",
-        "test"
-      ],
+      "got": 7,
+      "asked": [],
       "revealed": [
         "backlog_size",
         "tests",
         "stack"
       ],
       "silentUntil": null,
-      "replies": 4,
+      "replies": 3,
       "end": null,
       "bookedOnce": true
     }
@@ -736,13 +651,18 @@
     "decides": true,
     "company": "birchgate",
     "st": {
-      "stage": "cold",
-      "got": 4,
+      "stage": "engaged",
+      "got": 2,
       "asked": [],
-      "revealed": [],
+      "revealed": [
+        "backlog_size",
+        "tests",
+        "stack"
+      ],
       "silentUntil": null,
-      "replies": 0,
-      "end": null
+      "replies": 2,
+      "end": null,
+      "thinking": true
     }
   },
   "farah-nowak": {
@@ -751,11 +671,11 @@
     "company": "cobalt-fern",
     "st": {
       "stage": "cold",
-      "got": 4,
+      "got": 2,
       "asked": [],
       "revealed": [],
       "silentUntil": null,
-      "replies": 0,
+      "replies": 1,
       "end": null
     }
   }

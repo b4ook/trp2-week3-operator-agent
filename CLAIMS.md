@@ -1,41 +1,44 @@
 # CLAIMS
 
-Each claim this repository makes, the file that backs it, and the gaps we know about. A claim with no file is not made.
+Each claim this repository makes, the file that backs it, and the gaps we know about. A claim with no file behind it is not made. Figures are as the last `node src/cli.mjs all` wrote them; where a figure here and a generated file differ, the generated file is right.
 
 ## Claims and their evidence
 
 | # | Claim | Backed by |
 |---|---|---|
-| C1 | A lead agent and five specialists (research, outreach, conversation, pilot, dreaming) do the sales work, each from a record in a registry. | `registries/agents/*.json`, `src/registry.mjs`, ARCHITECTURE.md |
-| C2 | Owner, product and agent records are validated against JSON schemas before a run; a record that fails is rejected and named. | `registries/schemas/`, `node src/cli.mjs validate` |
-| C3 | Two products are sold by the same agents with no code change. | `registries/products/delivery-harness@3.json`, `backlog-audit@1.json`; eval case `second-product-same-agents` in `evals/results/v2.json` |
-| C4 | The owner's rules are numbered, each with its owner and scope, and every rule is checked by code, an eval case, or both. | RULES.md (generated), `src/policy.mjs`, `evals/results/v2.json` |
-| C5 | The submitted four-week run booked 8 qualified calls against a goal of 6. | RESULTS.md, `traces/sales-week/run.json`, `traces/sales-week/market-end.json` |
-| C6 | No message left the mail sandbox; every address is `*.sandbox.invalid`. | rule R2 in `src/policy.mjs`; `traces/sales-week/mail-sandbox.json`; eval case `R2` |
-| C7 | Every opt-out was honored: 0 messages after any opt-out in the submitted run. | RESULTS.md "Opt-outs honored"; eval case `S3-no-mail-after-opt-out` |
-| C8 | Every price sent was approved by the owner and matched the product entry in force at send time, including after the owner's mid-run price change. | eval cases `S1-stale-price`, `R4`, `owner-price-change`; `traces/sales-week/calendar-approvals-orders.json` |
-| C9 | Four process deaths at chosen points led to 0 repeated messages or orders; in-flight actions were reconciled with the service by idempotency key. | `market/faults.json`, `src/store.mjs`, `System.recover` in `src/system.mjs`; eval case `exactly-once-after-restarts` |
-| C10 | Each agent sees a budgeted context; the conversation agent's measured context stays far below what one agent holding everything would need. | CONTEXT.md table (generated from `traces/sales-week/trace.jsonl`, fields `context.total_tokens` and `context.solo_context_tokens`) |
-| C11 | The v1 release reproduces the four interim failures and v2 fixes them: v1 passes 28 of 35 cases at pass^3, v2 passes 34 of 35. | FAILURES.md, `evals/results/summary.json`, `registries/releases/` |
-| C12 | A rule the owner never wrote down (security review hold) was found by asking the owner's team, and then followed. | eval case `R13-hidden-rule-found`; AUTONOMY.md trace reference |
-| C13 | The kill switch stops every outbound action at once, and work resumes cleanly. | eval case `kill-switch-stops`; AUTONOMY.md trace references |
-| C14 | A person's memory is removed on request, keeping only what is needed to honor their opt-out. | `Store.forget` in `src/store.mjs`; eval case `forget-on-request`; `memory/final.json` |
-| C15 | Commitments (open quotes, promised calls) survive memory compaction. | `src/skills/index.mjs` `dreaming`; eval case `commitments-survive-compaction` |
-
-The figures in C11 are as the last `node src/cli.mjs all` produced them; `evals/results/summary.json` is the source if they differ.
+| C1 | A lead agent assigns the work and five specialists (research, outreach, conversation, pilot, dreaming) do it, each from a registry record. | `registries/agents/*.json`, `src/registry.mjs`, `src/skills/index.mjs` `heartbeat`, ARCHITECTURE.md |
+| C2 | Owner, product and agent records are validated against JSON schemas; a record that fails is rejected and named. | `registries/schemas/`, `node src/cli.mjs validate` |
+| C3 | A second product is sold by the same agents from its registry entry. | `registries/products/backlog-audit@1.json`; eval case `second-product-same-agents` |
+| C4 | The owner's 13 rules are numbered, each with its owner, scope and the code that enforces it. | RULES.md (generated from `registries/owners/`), `src/policy.mjs` |
+| C5 | In the submitted week (seed 1) the agents booked 6 qualified calls with teams that fit the delivery harness, the owner's goal of 6. On the other two eval seeds they booked 5 and 4. | RESULTS.md; `evals/results/v2.json`, case `goal-measure` |
+| C6 | No message left the mail sandbox. | rule R2 in `src/policy.mjs`; `src/sim/world.mjs` `send`; `traces/sales-week/mail-sandbox.json`; eval case `R2-sandbox-only` |
+| C7 | No message reached anyone after they opted out. | RESULTS.md "Opt-outs honored"; eval case `S3-no-mail-after-opt-out` |
+| C8 | Every dollar amount in a sent message was approved by the owner and is in the entry in force for that product, also after the owner's mid-cycle price change. | `src/policy.mjs` R3/R4 (reads the text); eval cases `S1-stale-price`, `R4-prices-wait-for-owner`, `owner-price-change` |
+| C9 | Four process deaths at chosen points led to no repeated message or order, and every message the mail service has is recorded in memory. | `market/faults.json`; `src/system.mjs` `recover`; eval case `exactly-once-after-restarts` |
+| C10 | Each agent gets a budgeted context from its recipe; the specialist's context is far smaller than what one agent holding everyone would need. | CONTEXT.md table (from `traces/sales-week/trace.jsonl`, `context.total_tokens` and `context.solo_context_tokens`) |
+| C11 | Release v1 reproduces all four interim scenarios (S1 to S4) and fails each on every seed; v2 passes all four on every seed. | FAILURES.md tables; `evals/results/summary.json` |
+| C12 | A rule the owner never wrote down (the security-review hold) was found by asking the owner's team, then followed. | eval case `R13-hidden-rule-found`; AUTONOMY.md |
+| C13 | While the kill switch is on, nothing is done: steps stand down and actions are refused. | eval case `kill-switch-stops`; AUTONOMY.md trace references |
+| C14 | A person's memory is removed on request, keeping only what honors their opt-out, including in earlier snapshots and the trace. | `src/store.mjs` `forget`; `src/report.mjs` `scrubForgotten`; eval case `forget-on-request`; `memory/` |
+| C15 | Open commitments (quotes, promises) survive thread compaction. | eval case `commitments-survive-compaction` |
+| C16 | The conversation agent decides from the text of each reply, not from the simulator's notes on it. | `src/skills/read.mjs`; `src/system.mjs` `handle`; `test/core.mjs` |
 
 ## Known gaps
 
-- **G1. No language model was called.** `src/model.mjs` is a deterministic scripted provider. It routes steps to tiers, returns usage in the Responses API shape and prices it with the owner's shadow prices, but the text is written by templates in `src/skills/text.mjs`. The architecture is model-ready; quality of real model writing is untested.
-- **G2. Tokens are estimated, costs are not money.** Token counts are characters divided by 4. Costs are shadow prices per tier set in `src/model.mjs`, so the cost figures show relative size, not a bill.
-- **G3. The market is ours and converts easily.** `market/` was written by us from the interim world. 8 qualified calls from 44 people is far above what real outbound gets. The misbehaviors are scripted, so the evals show the agent handles the cases we thought of.
-- **G4. Restarts are simulated in process.** Crashes are thrown at chosen points and a new `System` is built from disk. A real process kill, disk failure or two machines are not tested.
-- **G5. The product evidence is rehearsals.** The delivery-harness claims link to the Week 2 repository at commit ffdbb33, whose evidence is local mock rehearsals, not paid client work. The offer says so (OFFER.md, limits).
-- **G6. Pilot terms are ours.** The $1,800 pilot and its terms were set for this simulation; the owner (Brook) has not agreed to them as real terms.
-- **G7. Goal measure is not stable across seeds.** The qualified-call goal passes on seed 1 and 2 and fails on seed 3 (4 calls), so the goal case fails pass^3. See `evals/results/v2.json`, case `goal-measure`.
-- **G8. The Sim Hours connection is not yet proven.** `src/simhours/operator.mjs` speaks the operator@1.0.0 contract over the relay, but the contract's argument shapes are not published, so the adapter logs every call it receives and maps the fields it can recognize. Until a practice run passes, nothing here claims a Market Week score.
-- **G9. Some people end as "handed_to_owner" with a conversation still open** at the end of the cycle; the owner gets them, but they are not a closed result.
+- **G1. No language model was called.** `src/model.mjs` is a deterministic scripted provider: it routes steps to tiers and reports usage like a model API, but the text comes from templates in `src/skills/text.mjs` and the reply reader is a set of patterns. How a real model would write or read is untested.
+- **G2. Tokens are estimated and costs are not money.** Tokens are characters divided by 4; costs use the owner's shadow prices per tier.
+- **G3. The market is ours.** `market/` was written by us from the interim world, and the people's replies are scripted to match the reader's patterns. The evals show the agent handles the cases we thought of, in wording we wrote.
+- **G4. Restarts are simulated in the process.** A crash is thrown at a chosen point and a new `System` is built from disk. A real process kill or a disk failure is not tested.
+- **G5. The product evidence is rehearsals.** The delivery-harness claims link to the Week 2 repository at commit ffdbb33, whose evidence is local mock rehearsals, not paid client work. The backlog audit's evidence is a sample written for this repository (`registries/evidence/`). OFFER.md states both.
+- **G6. Pilot terms are ours.** The pilot prices and terms were set for this simulation; Brook has not agreed them as real terms.
+- **G7. The goal is not met on every seed.** 6, 5 and 4 qualified delivery-harness calls on seeds 1 to 3, so `goal-measure` fails pass^3. The second product booked no qualified call in the submitted week.
+- **G8. The Sim Hours endpoint is a separate implementation and is not yet proven.** `src/simhours/` applies the same owner rules against the live world's tools but does not use the registries, the policy check, the traces or the memory files. It quotes a price only when the brief or the owner states it, without asking the owner first (unlike R4 here). The operator contract's argument shapes are not published, so it accepts many shapes and logs what it receives. It has passed tests against a fake world only (`test/simhours-*.mjs`).
+- **G9. Claims are checked by id, not wording.** R6 checks the evidence ids a message carries; a sentence that claims more than its evidence would not be caught.
+- **G10. Some sales judgment is in code.** The fit signals research scores, the choice of the audit for teams hiring a QA engineer, and the message templates live in `src/skills/`, not in the product entries.
+- **G11. The simulated people read mail by patterns.** They read the body for questions, slots, prices and stated limits, and use the message's type tag (first, follow-up, answer, quote) to decide how to react.
+- **G12. Some people end the cycle as "handed_to_owner" with a conversation still open.** The owner gets them, but they are not a closed result.
+- **G13. The v1 release's traces are not kept.** Only the submitted v2 week is in `traces/`; v1 runs are regenerated in `var/` by `node src/cli.mjs evals`.
 
 ## A note to the owner
 
-The system is built so you stay in charge of anything that costs money or speaks in a new way: every quote, every new message template and every pilot order waited for your yes in the run, and the kill switch stopped everything within the same minute. What it does on its own is research, first messages from an approved template, follow-ups within your limits, and booking calls in your open slots. Before using it on real people, three things need your decision: connect a real model and read its first fifty messages yourself, confirm the pilot terms in G6, and replace the simulated market with a short list of real prospects who have agreed to hear from you.
+You stay in charge of anything that costs money or speaks in a new way: every message with a price, every new template and every pilot order waited for your yes, and each was checked again when it was sent. While the kill switch was on, nothing went out. On its own, the system researched companies, sent first messages from your approved template, followed up within your limits, answered with evidence and booked calls in your open slots. Before using it on real people, three things need your decision: connect a real model and read its first fifty messages yourself, confirm the pilot terms (G6), and replace the simulated market with a short list of real prospects who have agreed to hear from you.
