@@ -533,7 +533,7 @@ export class Market {
       await this.note(`order-refused:${l.id}`, `The pilot order for ${l.company} was refused: ${clip(e.message, 200)}. Please look at it.`);
       return `${this.priceText(pid)} I could not place the order yet; I have passed it to our owner and will confirm.`;
     }
-    const moved = asked && week !== `week-${asked}` ? ` Week ${asked} is full, so this is the earliest we can commit to; tell me if it does not suit you.` : '';
+    const moved = asked && week !== `week-${asked}` ? ` We cannot start a pilot in week ${asked}, so this is the closest start we can commit to; tell me if it does not suit you.` : '';
     return `${this.priceText(pid)} Your pilot is ordered for ${week}, reference ${l.ordered}.${moved}`;
   }
   async submitOrder(l, p, pid, approval) {
