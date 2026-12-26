@@ -31,7 +31,7 @@ node src/cli.mjs all        # the submitted week, the evals, then regenerate the
 npm test                    # unit checks and the Sim Hours endpoint against a fake world
 ```
 
-`all` takes under a minute and rewrites the committed files `traces/`, `memory/`, `evals/results/`, OFFER.md, RULES.md, RESULTS.md and the generated tables in FAILURES.md, AUTONOMY.md and CONTEXT.md. The runs are deterministic, so a clean checkout reproduces them byte for byte.
+`all` takes about two and a half minutes (most of it the goal over 40 seeds) and rewrites the committed files `traces/`, `memory/`, `evals/results/`, OFFER.md, RULES.md, RESULTS.md and the generated tables in FAILURES.md, AUTONOMY.md and CONTEXT.md. The runs are deterministic, so a clean checkout reproduces them byte for byte.
 
 ### Sim Hours
 
