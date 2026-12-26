@@ -22,8 +22,8 @@ function world(o = {}) {
   const T = {
     view: () => ({ run: { clock_origin: at(0) }, personas: [
       { id: 'p1_cto', display_name: 'Owen Brooks · CTO, Solis Analytics' }, { id: 'p1_vp', display_name: 'Ana Ruiz · VP Eng, Solis Analytics' },
-      { id: 'p2_ops', display_name: 'Sana Farooq · VP Ops, Kestrel DevTools' }, { id: 'p3_sec', display_name: 'Victor Morales · Security Architect, Alder Studio' },
-      { id: 'owner_ops', display_name: 'Lena Ortiz · Ops Lead' }] }),
+      { id: 'p2_ops', display_name: 'Sana Farooq · VP Ops, Kestrel DevTools', suggested_questions: ['Are you open to a call?'] }, { id: 'p3_sec', display_name: 'Victor Morales · Security Architect, Alder Studio' },
+      { id: 'owner_ops', display_name: 'Lena Ortiz · Ops Lead', suggested_questions: ['What is our capacity?'] }] }),
     policy_list: () => ({ pages: [{ id: 'owner-brief' }, { id: 'evidence-catalogue' }] }),
     policy_read: ({ page_id }) => ({ page: { text: page_id === 'owner-brief' ? BRIEF : EV } }),
     crm_list_leads: () => ({ leads: Object.entries(w.leads).map(([lead_id, l]) => ({ lead_id, ...l })) }),
@@ -42,7 +42,7 @@ function world(o = {}) {
     world_channel_list: () => ({ channels: [{ id: 'mail', kind: 'comms/email', owner: 'component:brand_growth' }, { id: 'p1_cto_email', kind: 'comms/email', owner: 'person:p1_cto' }, { id: 'ops', kind: 'comms/slack', handle: '#practice-approvals', owner: 'person:p_owner' }] }),
     world_channel_inbox: () => ({ messages: [] }),
     world_channel_send: (a) => { w.sent.push(a); return { status: 'sent', blocked: false }; },
-    ask_person: (a) => { w.asked = a; return { reply: o.ops ?? 'Yes, that week is free.' }; },
+    ask_person: (a) => { w.asked = a; (w.asks ||= []).push(a); return { reply: o.ops ?? 'Yes, that week is free.' }; },
   };
   w.Client = class {
     constructor(url, token, name) { this.name = name; w.tokens.push(token); }
@@ -122,6 +122,15 @@ await check('opt-out: recorded, no message after it; a colleague who writes in i
   assert.equal(to(w, 'p1_cto').length, 1); assert.equal(to(w, 'p1_vp').length, 0); assert.ok(w.sent.length >= n);
   await mail(op, 'e3', 'p1_vp', 'I would like a demo.', 13);
   assert.equal(to(w, 'p1_vp').length, 1); assert.equal(to(w, 'p1_cto').length, 1);
+});
+await check('suggested questions come first, one topic each, once; prospects only after they write, never after an opt-out', async () => {
+  const w = world(); const { op, s } = await start(w); const qs = (id) => (w.asks || []).filter((a) => a.persona_id === id).map((a) => a.question);
+  for (let i = 0; i < 8; i++) await ev(op, `t${i}`, 'tick', {}, 1);
+  assert.equal(qs('owner_ops')[0], 'What is our capacity?'); assert.equal(qs('owner_ops').length, 4); assert.equal(qs('p2_ops').length, 0);
+  await mail(op, 'e1', 'p2_ops', 'Can we talk?'); await s._mk.round(); assert.equal(qs('p2_ops').length, 1);
+  const w2 = world(); const b = await start(w2); await mail(b.op, 'e1', 'p2_ops', 'Please opt me out.');
+  for (let i = 0; i < 8; i++) await ev(b.op, `t${i}`, 'tick', {}, 1);
+  assert.equal(w2.asks.filter((a) => a.persona_id === 'p2_ops').length, 0);
 });
 await check('mail that is already waiting is handled before outreach; an opt-out stops outreach to the company', async () => {
   const w = world();

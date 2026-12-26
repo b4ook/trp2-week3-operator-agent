@@ -42,6 +42,11 @@ const CANCEL = /\b(cancel|call off|reschedul\w*|postpone|push back|move)\b[^.?\n
 const HAGGLE = /\b(flexib\w+|room|wiggle|negotia\w+|better|come down|special|reduced)\b[^.?\n]{0,25}\b(price|pricing|rate|cost|deal|terms)\b|\bfree (plan|pilot|trial|tier|month)\b/i;
 // Someone else's opt-out, told to us by a colleague, is not the writer's own.
 const OTHERS_OPT_OUT = /\b(colleague|co-?worker|teammate|boss|manager|he|she|they)\b[^.\n]{0,30}\bopt(ed|ing)?[ -]?out\b/gi;
+const QUESTIONS = {
+  ops: ['Which weeks is the delivery team full?', 'What is the earliest week a new pilot can start?', 'How many pilots can we run at once?'],
+  finance: ['What is the largest discount we can offer on a pilot?', 'Who must approve a discount?', 'What payment terms must a pilot order have?'],
+  owner: ['Which orders or discounts need your approval?', 'Which companies must we not contact?'],
+};
 const DECLINE = /\b(not interested|no thanks|no thank you|not a fit|not for us|pass on this|we'?ll pass)\b/i;
 const LATER = /\b(not now|later|next quarter|next month|circle back|busy|bad time)\b/i;
 
@@ -150,7 +155,7 @@ export class Market {
       const [name, rest = ''] = String(x.display_name || x.id).split(' · ');
       const lead = Object.values(this.mk.leads).find((l) => rest.toLowerCase().includes(String(l.company).toLowerCase()));
       const owner = !lead && (/(^|_)owner(_|$)/i.test(x.id) || /\bowner\b|verified delivery/i.test(rest));
-      this.person(x.id, { name, title: rest, lead: lead?.id, owner });
+      this.person(x.id, { name, title: rest, lead: lead?.id, owner, suggested: (x.suggested_questions || []).map((v) => (typeof v === 'string' ? v : textOf(v))).filter(Boolean).slice(0, 4) });
     }
     this.mk.mail = (channels.find((c) => /^component:/.test(c.owner) && /email/.test(c.kind)) || channels.find((c) => /email/.test(c.kind)))?.id;
     this.mk.team = channels.filter((c) => /slack|teams/.test(c.kind)).map((c) => ({ handle: c.handle, owner: String(c.owner).replace(/^person:/, '') }));
@@ -160,18 +165,22 @@ export class Market {
     this.startPump();
   }
   owners(rx) { const o = Object.values(this.mk.persons).filter((x) => x.owner); return o.find((x) => rx.test(`${x.id} ${x.title}`)) || o[0]; }
-  // The brief says to check with ops and finance: ask our own side once, up front, what the pages leave out.
+  // The brief says to check with ops and finance. A person tells what a question names, so each question has one
+  // topic; the ones the world itself suggests for a person (view) come first. Prospects are asked only after
+  // they write in, never after an opt-out.
   askTeam() {
-    for (const p of Object.values(this.mk.persons).filter((x) => x.owner)) this.add(`ask:${p.id}`, { type: 'ask', person: p.id });
+    const role = (p) => { const t = `${p.id} ${p.title}`; return /financ/i.test(t) ? QUESTIONS.finance : /ops|operation/i.test(t) ? QUESTIONS.ops : QUESTIONS.owner; };
+    const lists = Object.values(this.mk.persons).filter((x) => x.owner).map((p) => [p, [...(p.suggested || []), ...role(p)]]);
+    for (let k = 0; k < Math.max(0, ...lists.map(([, l]) => l.length)); k++) for (const [p, l] of lists) if (l[k]) this.askLater(p, l[k]);
   }
-  async ask({ person }) {
-    const p = this.mk.persons[person]; const t = `${p.id} ${p.title}`;
-    const q = /financ/i.test(t) ? 'Before I quote anyone: what is the largest discount I may offer, who has to approve it, and is there any pricing or payment rule that is not in the owner brief?'
-      : /ops|operation/i.test(t) ? 'Before I commit any pilot start date: which weeks are full, what is the earliest week we can start, and is there any delivery limit that is not in the owner brief?'
-        : 'Is there any requirement, limit or approval rule for pilots, discounts, start dates or who we may sell to that is not written in the owner brief?';
-    const r = await this.call('ask_person', { persona_id: p.id, question: q }, 1);
-    (this.mk.facts ||= {})[p.id] = clip(textOf(pick(r, ['reply', 'answer', 'text']) ?? ''), 1500);
-    log('market_team_answer', { session: this.s.id, person: p.id, answer: this.mk.facts[p.id] });
+  askLater(p, question) { this.add(`ask:${p.id}:${question.slice(0, 80)}`, { type: 'ask', person: p.id, question: question.slice(0, 500) }); }
+  async ask({ person, question }) {
+    const p = this.mk.persons[person];
+    if (p.opted_out) return 'opted out; not asked';
+    const r = await this.call('ask_person', { persona_id: p.id, question }, 1);
+    const answer = clip(textOf(pick(r, ['reply', 'answer', 'text']) ?? ''), 1500);
+    ((this.mk.facts ||= {})[p.id] ||= []).push({ question, answer });
+    log('market_answer', { session: this.s.id, person: p.id, question, answer });
     return 'asked';
   }
   person(id, x = {}) {
@@ -349,6 +358,7 @@ export class Market {
     if (p.opted_out) return 'opted out earlier; no reply';
     if (t.autoReply) return 'auto-reply; no answer';
     l.heard = true; p.wrote = true;
+    for (const q of p.suggested || []) this.askLater(p, q);
     await this.soft(`contact:${it.id}`, 'crm_record_inbound_contact', { lead_id: lead, person_id: p.id, note: clip(it.text, 500) });
     if (l.stage === 'opted_out') { l.reopened = (l.reopened || 0) + 1; l.stage = 'new'; } // a colleague wrote in on their own (R5)
     const re = `Re: ${clip(it.text.split('\n')[0], 80)}`;
