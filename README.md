@@ -13,7 +13,7 @@ A small team of agents that sells two products for one owner over a four-week cy
 | `traces/sales-week/` | The submitted week: every step, the mail sandbox, calendar, approvals, orders, end state |
 | `memory/` | Memory at the end of each simulated week and at the end |
 | `evals/results/` | pass^k results for v1 and v2 |
-| `test/` | Unit checks (context, memory, ledger, reply reader) and the Sim Hours endpoint against a fake world, including 24 Market Week cases |
+| `test/` | Unit checks (context, memory, ledger, reply reader) and the Sim Hours endpoint against a fake world, including 26 Market Week cases |
 | `scripts/` | The Python scripts that generated `market/` and `registries/agents/` (rerunning them reproduces the same files) |
 | `reviews/egm/` | An outside-eyes review of this repository and what was done about each finding |
 | OFFER.md, RULES.md, RESULTS.md | Generated from the registries and the submitted week |

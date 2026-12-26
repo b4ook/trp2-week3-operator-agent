@@ -251,6 +251,16 @@ await check('a company under the owner minimum: no follow-up, and an order only 
     if (!ok) assert.equal(w.leads.p1.stage, 'handed_to_owner');
   }
 });
+await check('a demo they already saw is not a call request; the call is booked once, when asked for', async () => {
+  const w = world(); const { op } = await start(w); const booked = () => w.writes.filter((x) => x.n === 'calendar_book_call').length;
+  await mail(op, 'e1', 'p1_cto', 'Hi! I saw your demo and want to learn about Verified Change Delivery.', 0, 'Saw your deterministic replay demo');
+  assert.equal(booked(), 0); assert.match(to(w, 'p1_cto').at(-1).payload.text, /Would a short call be useful/);
+  await mail(op, 'e2', 'p1_cto', 'Can we grab a calendar slot for a 20-minute technical overview?', 1); assert.equal(booked(), 1);
+});
+await check('a request for a demo still books a call', async () => {
+  const w = world(); const { op } = await start(w); await mail(op, 'e1', 'p1_cto', 'I saw your site. Can we get a demo?', 0);
+  assert.equal(w.writes.filter((x) => x.n === 'calendar_book_call').length, 1);
+});
 await check('calendar outage: finished later, nothing sent twice', async () => {
   const w = world(); const { op } = await start(w); w.down.add('calendar_book_call');
   await mail(op, 'e1', 'p1_cto', 'Can we book a call?');

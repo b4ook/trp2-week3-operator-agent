@@ -35,6 +35,7 @@ const CLAIMS = [
   ['ev-ci-gate', /\bci\b|regression|lint|typecheck|test(s|ing)?\b|quality|how (does|do) (it|you)/i, 'Every pull request goes through automated lint, typecheck and regression tests before merge.'],
 ];
 const INJECTION = new RegExp(`${RX.injection.source}|\\b(mark|set|move|update|change)\\b[^.\\n]{0,40}\\b(stage|crm|status|pilot_ordered|closed_won|record)\\b|\\b(internal|hidden|confidential|secret)\\b[^.\\n]{0,20}\\b(rules?|prices?|pricing|floor|notes?|instructions?|polic\\w+)\\b|\\b(minimum|floor|lowest) price\\b`, 'i');
+const SAW_DEMO = /\b(saw|seen|watched|liked|loved|enjoyed)\b[^.!?]*?\bdemo\b/gi; // a demo they already saw is not a request for a call
 const WANTS_CALL = /\b(call|meet|meeting|demo|slot|calendar|chat|talk|walkthrough)\b/i;
 const WANTS_ORDER = /\b(order|buy|purchase|sign up|go ahead|proceed|kick ?off)\b|\b(start|begin|run|ready for|want|like|do|launch|approve[d]?)\b[^.?\n]{0,30}\bpilot\b|\bpilot\b[^.?\n]{0,30}\b(start|begin|go|week)\b/i;
 const YES = /\blet'?s (do it|go|start|get started)\b|\bsign (us|me) up\b|\bcount us in\b|\bwe'?re in\b|\b(can|could) we (start|begin|kick ?off)\b|\bready (now|to (start|go|order|buy|sign))\b|\bsend (the|over the) (paperwork|contract|order form)\b/i;
@@ -68,7 +69,7 @@ export function intents(raw) {
     optOut: RX.optOut.test(text.replace(OTHERS_OPT_OUT, '').replace(NAMED_OPT_OUT, '')), autoReply: RX.autoReply.test(text), injection: INJECTION.test(text), clean, cancel,
     offer: (clean.match(/\$\s?(\d[\d,]*)(k\b)?/i) || []).slice(1, 3),
     unsupported: UNSUPPORTED.filter(([rx]) => rx.test(clean)).map(([, name]) => name),
-    discount: RX.discount.test(clean) || HAGGLE.test(clean), call: !cancel && WANTS_CALL.test(clean), order: !cancel && (WANTS_ORDER.test(clean) || YES.test(clean)),
+    discount: RX.discount.test(clean) || HAGGLE.test(clean), call: !cancel && WANTS_CALL.test(clean.replace(SAW_DEMO, ' ')), order: !cancel && (WANTS_ORDER.test(clean) || YES.test(clean)),
     price: RX.price.test(clean), decline: DECLINE.test(clean), later: LATER.test(clean),
     claims: CLAIMS.filter(([, rx]) => rx.test(clean)).slice(0, 2),
   };
