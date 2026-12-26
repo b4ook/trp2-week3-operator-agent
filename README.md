@@ -2,6 +2,23 @@
 
 A small team of agents that sells two products for one owner over a four-week cycle, within the owner's rules, and shows its work in files. The four weeks run in a simulated market (virtual time, a few seconds of real time); nothing is sent to a real person.
 
+## Where the evidence is
+
+| Rubric line | Read | Backed by |
+|---|---|---|
+| Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) | [registries/](registries/), [src/system.mjs](src/system.mjs) |
+| Context architecture | [CONTEXT.md](CONTEXT.md) | [src/context.mjs](src/context.mjs), [the trace](traces/sales-week/trace.jsonl) |
+| Memory and persistence | [ARCHITECTURE.md, "Persistence and resume"](ARCHITECTURE.md) | [memory/](memory/), [src/store.mjs](src/store.mjs), [market/faults.json](market/faults.json) |
+| Validation and tests | [FAILURES.md](FAILURES.md), [RESULTS.md](RESULTS.md) | [evals/results/](evals/results/) |
+| Control and truth | [AUTONOMY.md](AUTONOMY.md), [OFFER.md](OFFER.md), [RULES.md](RULES.md) | [src/policy.mjs](src/policy.mjs), [traces/sales-week/](traces/sales-week/) |
+| Cost and claims | [RESULTS.md](RESULTS.md), [CLAIMS.md](CLAIMS.md) | [traces/sales-week/run.json](traces/sales-week/run.json) |
+
+**Cost of the submitted week** (from RESULTS.md, "Cost"; estimated shadow prices, not money spent): conversation $0.2208 + lead $0.0631 + dreaming $0.0032 + outreach $0.0026 + research $0.0015 + pilot $0.0009 = **$0.2921**, against a limit of $5.00 a day.
+
+**Claims and gaps:** CLAIMS.md lists 18 claims, each with the files behind it, and 17 known gaps. The largest: no language model was called (G1), the market is ours (G3), and the submitted week missed the goal with 4 of 6 calls (G7).
+
+**Decisions for the owner** (CLAIMS.md, "A note to the owner"): before any real use, connect a real model and read its first fifty messages, confirm the pilot terms, and choose a short list of real prospects who have agreed to hear from you.
+
 ## What is here
 
 | Path | What it holds |
