@@ -57,7 +57,10 @@ async function handleOnce(item, mid, kind) {
       output = { tools: contractToolDefs() };
       log('call', { tool: parts.name, output });
     } else if (kind === 'call' || (!kind && parts.name)) {
-      const { name, args } = parts;
+      const { name } = parts;
+      let { args } = parts;
+      // deliver, status and stop carry no session id in their arguments; the relay item names the run.
+      if (item.run_id && op.sessions[item.run_id] && !op.sessionIdOf(args || {})) args = { ...args, run_id: item.run_id };
       output = await op.handleCall(name, args || {});
       // log() redacts secrets at any depth; args_shape gives the keys and types the contract really uses.
       log('call', { tool: name, args_shape: shapeOf(args), args, output });
@@ -66,7 +69,7 @@ async function handleOnce(item, mid, kind) {
       let body = pick(item, ['body', 'payload.body', 'payload']);
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = { type: 'text', data: { text: body } }; } }
       log('webhook', { shape: shapeOf(body) });
-      output = await op.handleCall('deliver', { session_id: pick(body || {}, ['session_id', 'data.session_id']), events: [body] });
+      output = await op.handleCall('deliver', { session_id: item.run_id ?? pick(body || {}, ['session_id', 'data.session_id']), events: [body] });
     } else output = { ok: true };
   } catch (e) { error = String(e.message || e); log('handle_error', { mid, kind, error, stack: String(e.stack).slice(0, 800) }); }
   const reply = { message_id: mid };

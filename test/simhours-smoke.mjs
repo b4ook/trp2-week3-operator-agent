@@ -31,7 +31,7 @@ function fakeWorld() {
 
 const w = fakeWorld();
 const op = new Operator({ clientFor: () => new w.Client(), stateFile: '/dev/null' });
-assert.equal(op.describe().contract, 'operator@1.0.0');
+assert.equal(op.describe().contract, 'operator');
 const s0 = await op.handleCall('start_session', { session_id: 's1', brief: 'Sell the delivery harness: we offer a gated pipeline for small changes.', goal: '3 calls', world: { mcp_url: 'http://fake', token: 't' }, virtual_now: '2027-01-04T09:00:00Z' });
 assert.equal(s0.people, 5);
 

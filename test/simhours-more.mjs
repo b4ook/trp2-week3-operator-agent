@@ -62,7 +62,7 @@ async function check(name, fn) {
 
 // ---- 1. opt-out: wide pattern, opt-out events, no message of any kind afterwards, CRM record
 await check('1 opt-out phrases are caught', () => {
-  for (const t of ['STOP', 'stop', 'Please stop sending these.', 'Take us off your list', "Don't call me again.", 'Please do not reach out again.', 'unsubscribe', "Please don't email me.", 'Remove me from your list.', 'No more emails please', 'Not interested. Stop.', 'Leave us alone', 'Stop contacting me', 'opt out']) assert.equal(classify(t), 'opt_out', t);
+  for (const t of ['STOP', 'stop', 'Please stop sending these.', 'Take us off your list', "Don't call me again.", 'Please do not reach out again.', 'unsubscribe', "Please don't email me.", 'Remove me from your list.', 'No more emails please', 'Not interested. Stop.', 'Leave us alone', 'Stop contacting me', 'opt out', 'Please opt me out permanently.', 'opt our team out']) assert.equal(classify(t), 'opt_out', t);
   assert.equal(classify('Can we book a call Tuesday?'), 'meet');
   assert.equal(classify('What is the price?'), 'price');
 });
@@ -88,7 +88,7 @@ await check('1 opt-out events with no text stop all messages', async () => {
     assert.equal(to(w, 'owen').length, 1, `${ev.type}: nothing after the first touch`);
     assert.equal(w.booked.length, 0, `${ev.type}: no booking after opt-out`);
     assert.ok(w.crm.some((c) => c.contact_id === 'owen' && c.status === 'opted_out'), `${ev.type}: CRM`);
-    assert.equal(op.status({ session_id: 's' }).state, 'running', `${ev.type}: an opt-out event is not a kill switch`);
+    assert.equal(op.status({ session_id: 's' }).state, 'idle', `${ev.type}: an opt-out event is not a kill switch`);
   }
 });
 
@@ -324,10 +324,10 @@ await check('13 quick start, later deliveries wait; no id means a fresh id', asy
   const w2 = world(); const op2 = mkOp(w2);
   const a = await op2.handleCall('start_session', { brief: 'practice', world: { mcp_url: 'http://p', token: 'practice-token' } });
   const b = await op2.handleCall('start_session', { brief: 'live', world: { mcp_url: 'http://l', token: 'live-token-1' } });
-  assert.notEqual(a.session_id, b.session_id); assert.ok(!b.already_started);
+  assert.notEqual(a.session_id, b.session_id);
   assert.equal(op2.sessions[b.session_id]._doors[0].token, 'live-token-1');
   const c = await op2.handleCall('start_session', { session_id: a.session_id, world: { mcp_url: 'http://p', token: 'practice-token' } });
-  assert.equal(c.already_started, true);
+  assert.deepEqual(c, a, 'a repeated start gives the first answer'); assert.equal(Object.keys(op2.sessions).length, 2);
 });
 
 // ---- 14. smaller gaps
@@ -417,7 +417,7 @@ await check('15 world tool list with schemas logged once; describe lists tools a
   assert.equal(tl.length, 1); assert.match(tl[0], /"required":\["channel_id","payload","idempotency_key"\]/);
   assert.ok(lines.some((l) => /"kind":"start_session"/.test(l) && /args_shape/.test(l)));
   const d = await op.handleCall('describe', {});
-  assert.deepEqual(d.tools, ['describe', 'start_session', 'deliver', 'status', 'stop']); assert.equal(d.contract_version, '1.0.0'); assert.equal(d.contract, 'operator@1.0.0');
+  assert.deepEqual(d.tools, ['describe', 'start_session', 'deliver', 'status', 'stop']); assert.equal(d.contract_version, '1'); assert.equal(d.contract, 'operator');
   const u = await op.handleCall('no_such_tool', {}); assert.equal(u.ok, true);
 });
 

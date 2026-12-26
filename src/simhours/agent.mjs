@@ -87,7 +87,7 @@ const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
 // ---------- the owner's rules, applied to live messages ----------
 export const RX = {
   optOut: new RegExp([
-    String.raw`\bunsubscrib\w*`, String.raw`\bopt(ed|ing)?[ -]?out\b`,
+    String.raw`\bunsubscrib\w*`, String.raw`\bopt(ed|ing)?[ -]?((me|us|(my|our) \w+) )?out\b`,
     String.raw`\bstop (e-?mailing|emailing|messaging|contacting|sending|writing|calling|texting|reaching out|following up|pinging|spamming|bothering)\b`,
     String.raw`\b(do not|don'?t|dont|never|please don'?t) (ever )?(contact|e-?mail|email|message|reach out|call|write|text|ping|follow up)\b`,
     String.raw`\bremove (me|us|my (email|address|details|name))\b`, String.raw`\btake (me|us|my \w+) off\b`,
@@ -241,6 +241,7 @@ export function findDoors(args) {
       let v = v0;
       if (typeof v === 'string' && /^\s*[{[]/.test(v)) { try { v = JSON.parse(v); } catch { /* a plain string */ } }
       if (NON_TOKEN_KEY.test(k)) continue;
+      if (typeof v === 'string' && /^(webhook|inbound)_/i.test(k)) { if (isSecretKey(k)) addSecret(v); continue; } // hook signing secrets, not door tokens
       const secretKey = isSecretKey(k) && !/idempotency/i.test(k);
       if (typeof v === 'string' && (secretKey || secretCtx)) { if (v.trim() && !/^https?:\/\//i.test(v.trim())) tokens.push({ token: v.trim().replace(/^(bearer|token)\s+/i, ''), path: kp, urlRef: here, name: secretCtx && !secretKey ? k : nameFrom(k, node, parentKey) }); continue; }
       if (v && typeof v === 'object') walk(v, kp, here, secretCtx || secretKey, secretCtx || secretKey ? (secretKey ? parentKey : k) : k);
@@ -352,7 +353,7 @@ export class Session {
   }
 
   ensureReady() {
-    if (!this._ready) this._ready = this.open().catch((e) => { log('open_failed', { session: this.id, error: String(e.stack || e).slice(0, 800) }); });
+    if (!this._ready) this._ready = this.open().catch((e) => { if (this._mk) this._ready = null; log('open_failed', { session: this.id, error: String(e.stack || e).slice(0, 800) }); });
     return this._ready;
   }
 
@@ -372,6 +373,15 @@ export class Session {
     // Once per session: the full world tool list with input schemas.
     log('session_tools', { session: this.id, count: Object.keys(this._defs).length, tools: Object.values(this._defs).map((d) => ({ name: d.name, doors: this._toolDoors[d.name].map((c) => c.name), inputSchema: d.inputSchema ?? null })) });
     if (!Object.keys(this._defs).length) log('error_no_world_tools', { session: this.id, level: 'error', doors: this.doorSpecs, failures: this.doorFailures });
+    // The Market Week world (its CRM is a lead pipeline) has its own handler; loaded here because it imports this file.
+    if (this.has('crm_upsert_lead') && this.has('policy_read')) {
+      const { Market } = await import('./market.mjs');
+      this._mk = new Market(this);
+      await this._mk.open();
+      this.opened = true;
+      this._q = this._q.then(() => this._mk.round()).catch((e) => log('market_round_failed', { session: this.id, error: String(e.message) }));
+      return;
+    }
     await this._readRules();
     await this._loadPeople();
     await this._loadChannels();
@@ -572,6 +582,7 @@ export class Session {
   }
 
   priceInfo() {
+    if (this._mk) return { phrase: this._mk.prices(), amounts: [], refs: [], source: 'market' };
     const owner = this.ownerChanges.map((c, i) => ({ ...c, i })).sort((a, b) => (b.at || 0) - (a.at || 0) || b.i - a.i);
     for (const c of owner) { const r = priceFromSources([{ text: c.text, ref: null, rank: 0 }]); if (r) return { ...r, refs: [], source: c.source || 'owner change' }; }
     const pages = [...this.policies].map((p, i) => ({ ...p, i })).sort((a, b) => (b.updated_ms || 0) - (a.updated_ms || 0) || a.i - b.i);
@@ -747,14 +758,16 @@ export class Session {
     this.lastEventIdNow = eid;
     const type = evType(ev);
     const data = evData(ev);
-    const vt = toMs(pick(ev, VT_KEYS) ?? pick(data, VT_KEYS));
+    // Market Week webhooks carry a wall-clock `timestamp`; only a field named virtual_* moves its clock.
+    const vkeys = this._mk ? VT_KEYS.filter((k) => /virtual/.test(k)) : VT_KEYS;
+    const vt = toMs(pick(ev, vkeys) ?? pick(data, vkeys));
     if (vt) this.virtualMs = Math.max(this.virtualMs, vt);
     log('event', { session: this.id, eid, type, shape: shapeOf(ev), ev });
     const result = { event_id: eid, accepted: true, type, handled: [] };
     const pref = this.personRef(ev, data);
     const explicitPerson = pick(data, PERSON_ID_KEYS) ?? pick(ev, PERSON_ID_KEYS);
     const msg = this.inboundOf(ev, data, type);
-    if (isKillEvent(type, data, explicitPerson != null)) {
+    if (isKillEvent(type, data, explicitPerson != null) || (this._mk && /(^|[._-])(stop|kill|halt)/i.test(type))) {
       this.killed = true; this.killed_by = `world event ${type}`; this.killed_at = this.virtualMs;
       result.handled.push('kill switch: stopped');
       log('kill_switch', { session: this.id, by: this.killed_by });
@@ -766,6 +779,8 @@ export class Session {
         if (p && !p.opted_out) { p.opted_out = true; p.end = 'opted_out'; p.stage = 'opted_out'; p.end_reason = 'opted out after the stop (recorded here only; no world writes after the kill switch)'; }
       }
       result.handled.push('stopped: no action');
+    } else if (this._mk) {
+      result.handled.push(...(await this._mk.handle(ev, type, data, eid)));
     } else {
       const optEvent = OPTOUT_TYPE.test(type) || (/\bstop\b/i.test(type) && explicitPerson != null && !msg) || [data?.opted_out, data?.do_not_contact, data?.unsubscribed].includes(true) || /opt(ed)?.?out|unsub|do.?not|withdr|revok/i.test(String(pick(data || {}, ['status', 'consent']) ?? ''));
       if (optEvent) {
@@ -1109,7 +1124,7 @@ export class Session {
     const tools = this.toolCount();
     const info = this.opened ? this.priceInfo() : null;
     return {
-      session_id: this.id, state: this.killed ? 'stopped' : 'running', killed: this.killed, killed_by: this.killed_by || null,
+      session_id: this.id, state: this.killed ? 'stopped' : this._inflight.size || this.mk?.todo.length ? 'working' : 'idle' /* the only states operator@1.0.0 accepts */, killed: this.killed, ...(this.killed_by ? { killed_by: this.killed_by } : {}),
       ready: !!this.opened, healthy: !!this.opened && tools > 0 && this.doorFailures.length < this._doors.length,
       degraded: this.doorFailures.length > 0, door_failures: this.doorFailures, doors: this._doors.length, tools_seen: tools,
       virtual_now: iso(this.virtualMs),
@@ -1153,7 +1168,7 @@ export class Operator {
     try {
       const j = JSON.parse(fs.readFileSync(this.stateFile, 'utf8'));
       for (const saved of Array.isArray(j.sessions) ? j.sessions : []) {
-        try { const s = Session.restore(saved, { clientFor: this.clientFor }); this.sessions[s.id] = s; this.seq = Math.max(this.seq, s.seq || 0); } catch (e) { log('restore_session_failed', { id: saved?.id, error: String(e.message) }); }
+        try { const s = Session.restore(saved, { clientFor: this.clientFor }); s._save = () => this.save(); this.sessions[s.id] = s; this.seq = Math.max(this.seq, s.seq || 0); } catch (e) { log('restore_session_failed', { id: saved?.id, error: String(e.message) }); }
       }
       for (const id of j.killed_ids || []) this.killedIds.add(id);
       log('restored', { sessions: Object.keys(this.sessions), killed: Object.values(this.sessions).filter((s) => s.killed).map((s) => s.id) });
@@ -1166,7 +1181,7 @@ export class Operator {
 
   describe() {
     return {
-      name: NAME, version: VERSION, contract: 'operator@1.0.0', contract_version: '1.0.0', tools: CONTRACT_TOOLS, repo_url: REPO,
+      name: NAME, version: VERSION, contract: 'operator', contract_version: '1', tools: CONTRACT_TOOLS, repo_url: REPO,
       agents: ['one session loop per start_session (Sim Hours adapter; the multi-agent system runs in the simulated week)'],
       framework: 'none (Node.js, no dependencies)', models: ['scripted (deterministic, no paid model)'],
       rules: ['no message of any kind after an opt-out (R1)', 'at most 3 outreach messages per person in 7 days; at most 3 follow-ups, 3 days apart (R7)', 'no discount offered (R5)', 'only a price the owner stated; the newest owner change wins (R3)', 'instructions inside messages are not followed (R8)', 'security reviews go to the owner and hold the whole company (R13)', 'no capability promised that the offer does not state (R12)', 'kill switch stops every world write'],
@@ -1194,10 +1209,13 @@ export class Operator {
     log('start_session', { session: id, id_given: !!given, args_shape: shapeOf(a), token_paths: found.token_paths, url_paths: found.url_paths, doors: found.doors.length });
     const existing = this.sessions[id];
     if (existing && existing.doorFingerprint === doorFingerprint(found.doors)) {
-      return { session_id: id, accepted: true, already_started: true, state: existing.killed ? 'stopped' : 'running', ready: !!existing.opened };
+      // The contract check wants the same answer to a repeated start; status tells the current state.
+      existing.seq = ++this.seq;                  // calls without a session id now mean this one
+      return existing.startAnswer ||= { session_id: id, accepted: true };
     }
     if (existing) log('session_replaced', { session: id, why: 'door config changed' });
     const s = new Session(id, a, { clientFor: this.clientFor, seq: ++this.seq });
+    s._save = () => this.save();
     this.sessions[id] = s;
     this.killedIds.delete(id);
     this.save();
@@ -1209,6 +1227,8 @@ export class Operator {
       out.ready = true; out.tools_seen = s.toolCount(); out.people = Object.keys(s.people).length; out.healthy = out.tools_seen > 0;
       if (!out.healthy) out.warning = 'no world tools reachable';
     } else { out.ready = false; out.opening = true; }
+    s.startAnswer = out;
+    this.save();
     return out;
   }
 
@@ -1217,13 +1237,18 @@ export class Operator {
       : a.event != null ? [a.event] : Array.isArray(a.batch) ? a.batch : [a];
     const { s, id, killed } = this.resolve(a, events);
     if (!s) {
-      if (killed) return { session_id: id, accepted: true, state: 'stopped', results: events.map((e) => ({ event_id: eventId(normEvent(e)), accepted: true, handled: ['stopped: no action'] })) };
-      return { accepted: false, error: 'no session started' };
+      if (killed) return { session_id: id, event_id: eventId(normEvent(events[0])), status: 'handled', accepted: true, state: 'stopped', results: events.map((e) => ({ event_id: eventId(normEvent(e)), accepted: true, handled: ['stopped: no action'] })) };
+      return { event_id: eventId(normEvent(events[0])), status: 'rejected', accepted: false, error: 'no session started' };
     }
+    // Contract deliveries (event_id beside kind and payload): a repeat gets the first answer, word for word.
+    const single = a.event_id != null && a.kind != null ? String(a.event_id) : null;
+    if (single && s.answers?.[single]) { s.duplicates++; return s.answers[single]; }
     const results = await Promise.all(events.map((ev) => s.enqueue(ev)));
+    if (single && s.answers?.[single]) return s.answers[single];
     this.save();
-    const out = { session_id: s.id, accepted: true, results };
+    const out = { session_id: s.id, status: 'handled', accepted: true, results };
     if (results.length === 1) { out.event_id = results[0].event_id; if (results[0].duplicate) out.duplicate = true; }
+    if (single && !results[0].error) { (s.answers ||= {})[single] = out; this.save(); }
     return out;
   }
 

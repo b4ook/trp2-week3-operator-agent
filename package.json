@@ -14,6 +14,6 @@
     "docs": "node src/cli.mjs docs",
     "all": "node src/cli.mjs all",
     "simhours": "node src/simhours/operator.mjs",
-    "test": "node test/core.mjs && node test/simhours-smoke.mjs && node test/simhours-more.mjs && node test/simhours-e2e.mjs && node src/cli.mjs validate"
+    "test": "node test/core.mjs && node test/simhours-smoke.mjs && node test/simhours-more.mjs && node test/simhours-e2e.mjs && node test/simhours-market.mjs && node src/cli.mjs validate"
   }
 }
