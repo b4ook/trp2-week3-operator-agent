@@ -9,11 +9,11 @@ A small team of agents that sells two products for one owner over a four-week cy
 | `registries/` | Owner, product and agent records, their JSON schemas, and two releases (v1 with the interim bugs, v2 fixed) |
 | `market/` | The simulated market: 30 companies, 44 people, the owner's script, faults, and history from the interim world |
 | `src/` | The system: registry, store, context assembly, policy check, reply reader, scripted model, skills, simulator, evals, report |
-| `src/simhours/` | The Sim Hours endpoint (operator@1.0.0 over the relay), a separate implementation (ARCHITECTURE.md, last section) |
+| `src/simhours/` | The Sim Hours endpoint (operator@1.0.0 over the relay; the Market Week world in `market.mjs`), a separate implementation (ARCHITECTURE.md, last section) |
 | `traces/sales-week/` | The submitted week: every step, the mail sandbox, calendar, approvals, orders, end state |
 | `memory/` | Memory at the end of each simulated week and at the end |
 | `evals/results/` | pass^k results for v1 and v2 |
-| `test/` | Unit checks (context, memory, ledger, reply reader) and the Sim Hours endpoint against a fake world |
+| `test/` | Unit checks (context, memory, ledger, reply reader) and the Sim Hours endpoint against a fake world, including 24 Market Week cases |
 | `scripts/` | The Python scripts that generated `market/` and `registries/agents/` (rerunning them reproduces the same files) |
 | `reviews/egm/` | An outside-eyes review of this repository and what was done about each finding |
 | OFFER.md, RULES.md, RESULTS.md | Generated from the registries and the submitted week |
@@ -42,7 +42,7 @@ cp .env.example .env        # put the relay key from your Sim Hours endpoint in 
 node src/simhours/operator.mjs
 ```
 
-It logs every call it receives to `var/simhours/` (secrets redacted) so the real shapes of `start_session`, `deliver`, `status` and `stop` can be checked after a practice run. It keeps its sessions, including the world's door tokens, in `var/simhours/sessions.json`; delete that file after the run. It has passed tests against a fake world only (CLAIMS.md, G8).
+It logs every call it receives to `var/simhours/` (secrets redacted) so the real shapes of `start_session`, `deliver`, `status` and `stop` can be checked after a practice run. It keeps its sessions, including the world's door tokens, in `var/simhours/sessions.json`; delete that file after the run. It ran live in the graded Market Week runs on 26 Dec 2026; the logs stay on the computer that ran it (CLAIMS.md, G8).
 
 ## Framework and models
 
