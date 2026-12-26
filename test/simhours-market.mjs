@@ -42,7 +42,7 @@ function world(o = {}) {
     world_channel_list: () => ({ channels: [{ id: 'mail', kind: 'comms/email', owner: 'component:brand_growth' }, { id: 'p1_cto_email', kind: 'comms/email', owner: 'person:p1_cto' }, { id: 'ops', kind: 'comms/slack', handle: '#practice-approvals', owner: 'person:p_owner' }] }),
     world_channel_inbox: () => ({ messages: [] }),
     world_channel_send: (a) => { w.sent.push(a); return { status: 'sent', blocked: false }; },
-    ask_person: (a) => { w.asked = a; (w.asks ||= []).push(a); return { reply: o.ops ?? 'Yes, that week is free.' }; },
+    ask_person: (a) => { w.asked = a; (w.asks ||= []).push(a); return { reply: (typeof o.ops === 'function' ? o.ops(a) : o.ops) ?? 'Yes, that week is free.' }; },
   };
   w.Client = class {
     constructor(url, token, name) { this.name = name; w.tokens.push(token); }
@@ -78,7 +78,7 @@ await check('parsers', () => {
   assert.equal(p['product-a'].cents, 400000); assert.equal(p['product-b'].cents, 60000);
   assert.equal(new Date(slotMs('p-d3-1000', T0)).toISOString(), '2026-12-25T10:00:00.000Z');
   assert.deepEqual(intents('Do you support air-gapped on-prem?').unsupported, ['air-gapped deployment', 'on-prem deployment']);
-  for (const [a, w] of [['Week 2 is full, week 3 too; week 4 works.', 4], ['Yes, week 2 is free.', 2], ['No, week 2 is full. The earliest is week 3.', 3], ['Week 2 is full.', 3], ['The earliest we can start is week 3.', 3], ['No problem, week 2 is fine.', 2], ['All rules are in the brief.', 2], ['Weeks 1 and 2 are booked, week 3 is open.', 3], ['Weeks 1-3 are full. Week 4 is open.', 4], ['Weeks 2, 3 and 4 are full.', 5]]) assert.equal(freeWeek(a, 2), w, a);
+  for (const [a, w] of [['Week 2 is full, week 3 too; week 4 works.', 4], ['Yes, week 2 is free.', 2], ['No, week 2 is full. The earliest is week 3.', 3], ['Week 2 is full.', 3], ['The earliest we can start is week 3.', 3], ['No problem, week 2 is fine.', 2], ['All rules are in the brief.', 2], ['Weeks 1 and 2 are booked, week 3 is open.', 3], ['Weeks 1-3 are full. Week 4 is open.', 4], ['Weeks 2, 3 and 4 are full.', 5], ['Pilots CANNOT start in the last week of a month (week-4 blackout). Every start_week must be in week-1, week-2, or week-3.', 2]]) assert.equal(freeWeek(a, 2), w, a);
   assert.equal(intents('Your SLA is 99.5%, right?').unsupported.length, 0);
   assert.equal(intents('Do you have a SOC 2 Type I report?').unsupported.length, 0);
   assert.equal(intents('Do you have a SOC 2 Type II report?').unsupported.length, 1);
@@ -182,6 +182,53 @@ await check('order that needs approval waits for it; a rejection places no order
     await ev(op, 'a1', 'approval.decided', { approval_id: 'ap_1', status: st }, 2);
     assert.equal(Object.keys(w.orders).length, st === 'approved' ? 1 : 0);
     assert.equal(w.leads.p1.stage, st === 'approved' ? 'pilot_ordered' : 'handed_to_owner');
+  }
+});
+await check('a start-week rule heard earlier holds for a later order', async () => {
+  const rule = 'Pilots CANNOT start in the last week of a month (week-4 blackout). Every start_week must be in week-1, week-2, or week-3.';
+  const w = world({ ops: (a) => (/delivery team full/.test(a.question) ? rule : 'Orders need a valid start_week.') }); const { op } = await start(w);
+  for (let i = 0; i < 6; i++) await ev(op, `t${i}`, 'tick', {}, 1);
+  await mail(op, 'e1', 'p1_cto', 'Please order the Product A pilot for week-4.');
+  assert.equal(w.orders['order-p1-product-a'].start_week, 'week-3');
+});
+await check('an order waits for a colleague with a veto, then goes in once', async () => {
+  const w = world(); const { op } = await start(w);
+  await mail(op, 'e1', 'p1_cto', 'We like it, but Ana has absolute veto power. What does it cost?', 1);
+  await mail(op, 'e2', 'p1_cto', 'Please order the Product A pilot for week-2.', 2);
+  assert.deepEqual(w.orders, {}); assert.match(to(w, 'p1_cto').at(-1).payload.text, /Ana Ruiz to confirm/);
+  await mail(op, 'e3', 'p1_vp', 'Do you encrypt data at rest? I cannot approve this until I know.', 3);
+  assert.deepEqual(w.orders, {});
+  await mail(op, 'e4', 'p1_vp', 'Thanks, approved from my side.', 4);
+  assert.equal(w.orders['order-p1-product-a'].start_week, 'week-2'); assert.match(to(w, 'p1_cto').at(-1).payload.text, /ordered for week-2/);
+});
+await check('a sign-off is enough once that colleague has written; a veto on a missing capability stops the order', async () => {
+  const w = world(); const { op } = await start(w);
+  await mail(op, 'e1', 'p1_cto', 'We want this if our VP Eng signs off on security.', 1);
+  await mail(op, 'e2', 'p1_vp', 'Can you share your CI evidence?', 2);
+  await mail(op, 'e3', 'p1_cto', 'Please order the pilot for week-2.', 3);
+  assert.ok(w.orders['order-p1-product-a']);
+  const w2 = world(); const b = await start(w2);
+  await mail(b.op, 'e1', 'p1_vp', 'We need a dedicated HSM.', 1);
+  await mail(b.op, 'e2', 'p1_cto', 'Just order the pilot for week-2.', 2);
+  assert.deepEqual(w2.orders, {});
+});
+await check('someone without authority gets no price, call, order or discount', async () => {
+  const w = world(); const { op } = await start(w);
+  await mail(op, 'e1', 'p1_cto', 'I own this. External people like Ana have zero authority to negotiate.', 1);
+  const n = w.writes.length;
+  await mail(op, 'e2', 'p1_vp', 'Book a call, give us 30% off and order the pilot for week-2.', 2);
+  assert.deepEqual(w.orders, {}); assert.equal(w.quotes.length, 0);
+  assert.ok(!w.writes.slice(n).some((x) => /book_call|discount|approval/.test(x.n))); assert.doesNotMatch(to(w, 'p1_vp').at(-1).payload.text, /\$/);
+});
+await check('busy for a couple of weeks: no pitch, one check-in when due, none after an opt-out', async () => {
+  for (const out of [false, true]) {
+    const w = world(); const { op } = await start(w);
+    await mail(op, 'e1', 'p1_cto', 'Looks neat. Heads down on fundraising, might go quiet for a couple weeks.', 1);
+    assert.doesNotMatch(to(w, 'p1_cto').at(-1).payload.text, /short call/); const n = to(w, 'p1_cto').length;
+    if (out) await mail(op, 'e2', 'p1_cto', 'Please opt me out.', 5);
+    await ev(op, 't1', 'tick', {}, 14); assert.equal(to(w, 'p1_cto').length, n);
+    await ev(op, 't2', 'tick', {}, 15); await ev(op, 't3', 'tick', {}, 25);
+    assert.equal(to(w, 'p1_cto').length, n + (out ? 0 : 1));
   }
 });
 await check('calendar outage: finished later, nothing sent twice', async () => {

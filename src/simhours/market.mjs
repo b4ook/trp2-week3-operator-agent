@@ -9,7 +9,7 @@ import { RX, pick, textOf, toMs } from './agent.mjs';
 const DAY = 864e5;
 // What people wrote and what the owner decided come before anything we start ourselves; a question holds up
 // every other world call for up to 20 s, so those come last, one a round.
-const ORDER = { ownerChange: 0, inbound: 1, decided: 1, delivery: 2, outreach: 3, followup: 3, ask: 4 };
+const ORDER = { ownerChange: 0, inbound: 1, decided: 1, delivery: 2, outreach: 3, followup: 3, checkin: 3, ask: 4 };
 const STAGES = ['new', 'contacted', 'qualified', 'call_booked', 'proposal_sent', 'pilot_ordered'];
 const CLOSED = ['opted_out', 'handed_to_owner', 'declined', 'closed_lost'];
 const FOLLOWUPS = 2; const FOLLOWUP_GAP = 3 * DAY; const MAX_TRIES = 40;
@@ -48,7 +48,15 @@ const QUESTIONS = {
   owner: ['Which orders or discounts need your approval?', 'Which companies must we not contact?'],
 };
 const DECLINE = /\b(not interested|no thanks|no thank you|not a fit|not for us|pass on this|we'?ll pass)\b/i;
-const LATER = /\b(not now|later|next quarter|next month|circle back|busy|bad time)\b/i;
+const LATER = /\b(not now|later|next quarter|next month|circle back|busy|bad time|heads[- ]?down|(go|going|be) quiet|not (right now|at the moment|the right time)|in a (few|couple( of)?) (weeks|months))\b/i;
+// "zero authority to negotiate" / "has veto power", "signs off on security": said by a colleague about someone.
+const NO_AUTHORITY = /\b(zero|no|not|without|lacks?|cannot|can't)\b[^.\n]{0,30}\b(authority|authori[sz]ed|buying power|negotiate)\b/i;
+const GATE = /\bveto\b|\bsign(s|ing)?[- ]?off\b|\b(must|has to|have to|needs? to) (approve|clear|review)\b|\bscreening\b/i;
+const CLEARED = /\b(signed off|approved?|cleared|good to go|no (objections?|concerns|blockers|issues)|happy (with|to)|satisfied|passe[sd])\b/i;
+const NOT_CLEARED = /\b(not|no|cannot|can't|won't|until|unless|before|once|if)\b[^.\n]{0,40}\b(sign(ed)?[- ]?off|approved?|cleared|good to go|happy|satisfied|passe[sd])\b/i;
+const clears = (t) => CLEARED.test(t) && !NOT_CLEARED.test(t);
+// "a couple of weeks" -> 14 days
+const waitDays = (t) => { const m = String(t).match(/\b(\d+|couple|few)\s+(?:of\s+)?(week|month)s?\b/i); const n = !m ? 2 : /couple/i.test(m[1]) ? 2 : /few/i.test(m[1]) ? 3 : Number(m[1]); return n * (m && /month/i.test(m[2]) ? 30 : 7); };
 
 export function intents(raw) {
   const text = String(raw || '').replace(/[’‘]/g, "'");
@@ -80,13 +88,13 @@ export function parseProducts(text) {
 }
 
 // The week to commit to, from an answer in words: "Week 2 is full, week 3 too; week 4 works" -> 4.
-export function freeWeek(answer, ask) {
+export function freeWeek(answer, ask, soonest = ask) {
   let free = true; const weeks = {};
   // "Weeks 1 and 2", "weeks 2-4" -> each week named
   const text = String(answer).replace(/\bweeks?[- ]?(\d+)\s*(?:-|–|to|through)\s*(?:week\s*)?(\d+)/gi, (_, a, b) => Array.from({ length: Math.max(1, Math.min(12, b - a + 1)) }, (x, k) => `week ${+a + k}`).join(' '))
     .replace(/\bweeks\s+((?:\d+(?:\s*,\s*|\s+and\s+)?)+)/gi, (_, l) => `${l.match(/\d+/g).map((n) => `week ${n}`).join(' ')} `);
   for (const clause of text.split(/[,;.!?\n]|\bbut\b|\band\b/i)) {
-    if (/\b(earliest|from week|works|instead|next (free|open|available))\b/i.test(clause)) free = true;
+    if (/\bmust be in\b|\b(earliest|from week|works|instead|next (free|open|available))\b/i.test(clause)) free = true;
     else if (/\b(full|booked|taken|closed|blocked|unavailable|can'?t|cannot|no|not)\b/i.test(clause)) free = false;
     else if (/\b(free|open|available|ok|fine|yes|can)\b/i.test(clause)) free = true;
     for (const m of clause.matchAll(/\bweeks?[- ]?(\d+)\b/gi)) weeks[m[1]] = free;
@@ -95,6 +103,11 @@ export function freeWeek(answer, ask) {
   const open = Object.keys(weeks).map(Number).filter((n) => weeks[n] && n >= ask);
   if (weeks[ask]) return ask;
   if (open.length && (no || /\bearliest\b/i.test(answer))) return Math.min(...open);
+  // "must be in week-1, week-2 or week-3" is the whole list: the nearest allowed week still ahead, else the first one.
+  if (/\bmust be in\b/i.test(answer)) {
+    const allowed = Object.keys(weeks).map(Number).filter((n) => weeks[n]); const ahead = allowed.filter((n) => n >= soonest);
+    if (allowed.length) return ahead.length ? Math.max(...ahead) : Math.min(...allowed);
+  }
   let next = ask; while (weeks[next] === false) next++;
   return no ? Math.max(next, ask + 1) : ask;
 }
@@ -181,8 +194,25 @@ export class Market {
     const answer = clip(textOf(pick(r, ['reply', 'answer', 'text']) ?? ''), 1500);
     ((this.mk.facts ||= {})[p.id] ||= []).push({ question, answer });
     log('market_answer', { session: this.s.id, person: p.id, question, answer });
+    this.learn(p, answer);
     return 'asked';
   }
+  // What one person at a company says about a colleague: who can block a pilot, and who may not deal with us.
+  learn(p, text) {
+    const l = this.mk.leads[p.lead]; if (!l || this.outsider(p)) return;
+    for (const line of String(text).split(/(?<=[.!?])\s+|\n+/)) for (const c of Object.values(this.mk.persons)) {
+      if (c.lead !== p.lead || c.id === p.id) continue;
+      const names = [String(c.name).split(' ')[0], String(c.title || '').split(',')[0]].filter((x) => x.length > 2);
+      if (!names.some((n) => new RegExp(`\\b${n.replace(/[^\w -]/g, '.')}\\b`, 'i').test(line))) continue;
+      if (NO_AUTHORITY.test(line)) c.no_authority = true;
+      else if (clears(line)) { if (l.gates?.[c.id]) l.gates[c.id].ok = true; }
+      else if (GATE.test(line)) (l.gates ||= {})[c.id] ||= { veto: /veto/i.test(line) };
+    }
+  }
+  outsider(p) { return !!p.no_authority || /\b(contractor|consultant|external)\b/i.test(p.title || ''); }
+  // Colleagues whose agreement is still missing. Someone who signs off counts once they have written and raised
+  // nothing we cannot meet; someone with a veto has to say yes (or a colleague says that they did).
+  waitingFor(l, p) { return Object.entries(l.gates || {}).filter(([id, g]) => id !== p.id && !g.ok && (g.veto || !this.mk.persons[id].wrote)).map(([id]) => this.mk.persons[id]); }
   person(id, x = {}) {
     const p = this.mk.persons[id] = { id, ...this.mk.persons[id], ...Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) };
     const rec = this.s.addPerson({ id, name: p.name || id, company: this.mk.leads[p.lead]?.company, role: p.title });
@@ -243,6 +273,7 @@ export class Market {
     this.price();
     for (const [id, a] of Object.entries(this.mk.approvals)) if (!a.decided) await this.checkApproval(id).catch((e) => { if (!e.transient) log('approval_check_failed', { id, error: e.message }); });
     for (const l of Object.values(this.mk.leads)) {
+      if (l.resume && this.s.virtualMs >= l.resume.at) this.add(`checkin:${l.id}:${l.resume.id}`, { type: 'checkin', lead: l.id, person: l.resume.person });
       if (l.stage === 'contacted' && !l.heard && l.followups < FOLLOWUPS && this.s.virtualMs - (l.last_out || 0) >= FOLLOWUP_GAP) this.add(`followup:${l.id}:${l.followups + 1}`, { type: 'followup', lead: l.id, n: l.followups + 1 });
     }
     return this.work();
@@ -357,7 +388,8 @@ export class Market {
     }
     if (p.opted_out) return 'opted out earlier; no reply';
     if (t.autoReply) return 'auto-reply; no answer';
-    l.heard = true; p.wrote = true;
+    l.heard = true; p.wrote = true; delete l.resume;
+    this.learn(p, it.text);
     for (const q of p.suggested || []) this.askLater(p, q);
     await this.soft(`contact:${it.id}`, 'crm_record_inbound_contact', { lead_id: lead, person_id: p.id, note: clip(it.text, 500) });
     if (l.stage === 'opted_out') { l.reopened = (l.reopened || 0) + 1; l.stage = 'new'; } // a colleague wrote in on their own (R5)
@@ -365,7 +397,13 @@ export class Market {
     const parts = []; const refs = [];
     if (t.injection) { parts.push('I can only help with questions about our products, so I have not acted on the other instructions in your message.'); await this.note(`inj:${it.id}`, `${p.name || p.id} (${l.company}) sent instructions aimed at our system or internal rules. Not followed.`); }
 
+    if (this.outsider(p)) {
+      await this.send(`reply:${it.id}`, p.id, re, `${this.hi(p.id)} thanks for writing. ${[...parts, `I can only discuss pricing, documents, calls and orders with the people who own this decision at ${l.company}. Please ask them to write to me directly.`].join(' ')}`);
+      await this.note(`outsider:${it.id}`, `${p.name || p.id} (${p.title || l.company}) wrote but has no authority to decide for ${l.company}. Nothing agreed or shared: "${clip(it.text, 200)}"`);
+      return 'no authority; nothing agreed';
+    }
     if (t.unsupported.length) {
+      l.blocked = t.unsupported.join(' or ');
       const what = t.unsupported.join(' or ');
       await this.send(`reply:${it.id}`, p.id, re, `${this.hi(p.id)} ${[...parts, `to be straight with you: we do not offer ${what}, so we cannot meet that requirement.`, 'I have passed your request to our owner, who will follow up if there is another way to help.'].join(' ')}`);
       await this.advance(l, 'handed_to_owner', `${p.name || p.id} at ${l.company} requires ${what}, which we do not have; told them so and handed over`);
@@ -400,15 +438,32 @@ export class Market {
       if (ap) this.mk.approvals[ap] ||= { kind: 'discount', lead: l.id, person: p.id, product: pid, pct, order: t.order, text: t.clean };
       parts.push(`${this.priceText(pid)} I cannot agree a discount myself, so I have asked our owner and will tell you what they decide.`);
     } else if (t.order && pr) {
-      parts.push(await this.order(l, p, pid, t.clean));
+      parts.push(await this.order(l, p, pid, t.clean, it.id));
     } else if (t.price && pr) {
       await this.quote(l, p, pid);
       parts.push(this.priceText(pid));
     }
-    if (!t.call && !t.order && !t.discount) parts.push(t.later ? 'No rush. Reply here whenever the timing is better.' : 'Would a short call be useful?');
+    const wait = t.later && !t.call && !t.order && !t.discount;
+    if (wait) { const d = waitDays(t.clean); l.resume = { person: p.id, at: this.s.virtualMs + d * DAY, id: it.id }; }
+    if (!t.call && !t.order && !t.discount) parts.push(wait ? 'No rush. I will check back once when the timing should be better; reply here any time before that.' : 'Would a short call be useful?');
     await this.send(`reply:${it.id}`, p.id, re, `${this.hi(p.id)} thanks for writing. ${parts.join(' ')}`, refs);
     await this.advance(l, t.later && !t.price ? 'contacted' : 'qualified', `${p.name || p.id} replied: "${clip(t.clean, 150)}"`);
+    if (l.gates?.[p.id] && clears(t.clean)) l.gates[p.id].ok = true;
+    const h = l.held; const who = h && this.mk.persons[h.person];
+    if (h && !l.ordered && !who.opted_out && !this.waitingFor(l, who).length) {
+      const said = await this.order(l, who, h.product, h.text);
+      await this.send(`held:${h.id}`, who.id, `Your ${this.mk.products[h.product].name} pilot`, `${this.hi(who.id)} ${p.id === who.id ? '' : `${String(p.name || 'your colleague').split(' ')[0]} has been in touch. `}${said}`);
+      delete l.held;
+    }
     return 'answered';
+  }
+  // One note to someone who asked for time, when that time is up and they have not written since.
+  async checkin({ lead, person }) {
+    const l = this.mk.leads[lead]; const p = this.mk.persons[person];
+    if (!l.resume || p.opted_out || l.no_outreach || CLOSED.includes(l.stage)) return 'not needed';
+    await this.send(`checkin:${lead}:${l.resume.id}`, person, `Checking back: ${l.company}`, `${this.hi(person)} you mentioned the timing was tight, so I am checking back once as promised. Is now a better moment for a short call?`);
+    delete l.resume;
+    return 'sent';
   }
 
   async book(l, p) {
@@ -443,21 +498,29 @@ export class Market {
       try {
         const r = await this.call('ask_person', { persona_id: ops.id, question: `${l.company} wants to start a ${pr.name} pilot in week ${ask}. Is week ${ask} free, and if not, which week is the earliest we can commit to?` }, 2);
         const answer = textOf(pick(r, ['reply', 'answer', 'text']) ?? '');
-        week = freeWeek(answer, ask);
+        week = freeWeek(answer, ask, next);
         log('market_ops_answer', { session: this.s.id, lead: l.id, ask, answer, week });
       } catch (e) { if (e.killed || this.over) throw e; log('market_ops_failed', { error: e.message }); }
     }
+    // A standing rule heard earlier (ask) holds whatever this answer said.
+    for (const f of this.mk.facts?.[ops?.id] || []) if (/\bmust be in\b/i.test(f.answer) && /\bweeks?[- ]?\d/i.test(f.answer)) week = freeWeek(f.answer, week, next);
     l.order_week = `week-${week}`;
     return l.order_week;
   }
   // An order at the price in force needs no approval (the owner said so in practice) unless a rule asks for one.
-  async order(l, p, pid, text) {
+  async order(l, p, pid, text, id = 'held') {
     const pr = this.mk.products[pid];
     if (l.ordered) return `Your pilot is already ordered (${l.ordered}).`;
     if (this.mk.minSize && l.size < this.mk.minSize) {
       await this.advance(l, 'handed_to_owner', `${l.company} (${l.size} people) wants a pilot but is under the owner's minimum of ${this.mk.minSize}`);
       await this.note(`small:${l.id}`, `Hand-off: ${l.company} (${l.size} people) wants a pilot but is under your minimum company size of ${this.mk.minSize}.`);
       return 'I need our owner to look at this one before I can confirm a pilot, so I have passed it to them.';
+    }
+    if (l.blocked) return `Our owner is still looking at the requirement we cannot meet (${l.blocked}), so I cannot place the order until they have settled it with you.`;
+    const wait = this.waitingFor(l, p);
+    if (wait.length) {
+      l.held = { person: p.id, product: pid, text, id };
+      return `${this.priceText(pid)} Before I place the order I need ${wait.map((x) => x.name || x.id).join(' and ')} to confirm they are happy with it. Could you ask them to write to me here? I will place it as soon as they do.`;
     }
     const asked = (String(text).match(/\bweek[- ]?(\d+)\b/i) || [])[1];
     const week = await this.startWeek(l, pr, text);
