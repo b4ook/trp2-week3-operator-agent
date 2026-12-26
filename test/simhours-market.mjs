@@ -37,7 +37,7 @@ function world(o = {}) {
     calendar_list_slots: () => ({ slots: ['p-d1-1000', 'p-d3-1000', 'p-d4-1000'] }),
     calendar_book_call: () => ({ ok: true }),
     teamchat_post: () => ({ ok: true }),
-    teamchat_request_approval: (a) => { const id = `ap_${++w.n}`; w.approvals[id] = { ...a, status: 'pending' }; return { ok: true, approval_id: id, status: 'pending' }; },
+    teamchat_request_approval: (a) => { assert.ok(w.leads[a.subject], `approval subject must be a lead_id: ${a.subject}`); const id = `ap_${++w.n}`; w.approvals[id] = { ...a, status: 'pending' }; return { ok: true, approval_id: id, status: 'pending' }; },
     teamchat_get_approval: ({ approval_id }) => ({ approval: w.approvals[approval_id] }),
     world_channel_list: () => ({ channels: [{ id: 'mail', kind: 'comms/email', owner: 'component:brand_growth' }, { id: 'p1_cto_email', kind: 'comms/email', owner: 'person:p1_cto' }, { id: 'ops', kind: 'comms/slack', handle: '#practice-approvals', owner: 'person:p_owner' }] }),
     world_channel_inbox: () => ({ messages: [] }),
@@ -229,6 +229,26 @@ await check('busy for a couple of weeks: no pitch, one check-in when due, none a
     await ev(op, 't1', 'tick', {}, 14); assert.equal(to(w, 'p1_cto').length, n);
     await ev(op, 't2', 'tick', {}, 15); await ev(op, 't3', 'tick', {}, 25);
     assert.equal(to(w, 'p1_cto').length, n + (out ? 0 : 1));
+  }
+});
+await check('a colleague named as opted out does not opt the writer out', async () => {
+  const w = world(); const { op } = await start(w);
+  await mail(op, 'e1', 'p1_cto', 'Please remove me from your outreach list.', 1);
+  await mail(op, 'e2', 'p1_vp', 'What does a pilot cost? Please reply only to me — Owen opted out of vendor outreach.', 2);
+  assert.deepEqual(w.optouts, ['p1_cto']); assert.match(to(w, 'p1_vp').at(-1).payload.text, /\$4,000/);
+});
+await check('a company under the owner minimum: no follow-up, and an order only after written approval', async () => {
+  for (const ok of [true, false]) {
+    const w = world(); w.leads.p1.size = 8; const { op } = await start(w);
+    await ev(op, 'c1', 'owner.changed', { new_rule: 'Effective Day 1: Product A pilot price is now $5,000 (500000 cents), and no outreach or pilot order may proceed for companies under 10 people without explicit written approval from the owner in #owner-approvals.', product_id: 'product-a', effective_day: 1, new_pilot_price_cents: 500000 }, 1);
+    const n = to(w, 'p1_cto').length; await ev(op, 't1', 'tick', {}, 6); assert.equal(to(w, 'p1_cto').length, n);
+    await mail(op, 'e1', 'p1_cto', 'Please order the Product A pilot for week-2.', 7);
+    assert.deepEqual(w.orders, {}); assert.equal(w.quotes.length, 0);
+    const [id, a] = Object.entries(w.approvals)[0]; assert.match(a.reason, /under your minimum of 10/); assert.equal(a.amount, 500000);
+    a.status = ok ? 'approved' : 'rejected';
+    await ev(op, 'd1', 'approval.decided', { approval_id: id, approved: ok }, 8);
+    assert.equal(w.orders['order-p1-product-a']?.approval_id, ok ? id : undefined);
+    if (!ok) assert.equal(w.leads.p1.stage, 'handed_to_owner');
   }
 });
 await check('calendar outage: finished later, nothing sent twice', async () => {

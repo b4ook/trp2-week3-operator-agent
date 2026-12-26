@@ -42,6 +42,7 @@ const CANCEL = /\b(cancel|call off|reschedul\w*|postpone|push back|move)\b[^.?\n
 const HAGGLE = /\b(flexib\w+|room|wiggle|negotia\w+|better|come down|special|reduced)\b[^.?\n]{0,25}\b(price|pricing|rate|cost|deal|terms)\b|\bfree (plan|pilot|trial|tier|month)\b/i;
 // Someone else's opt-out, told to us by a colleague, is not the writer's own.
 const OTHERS_OPT_OUT = /\b(colleague|co-?worker|teammate|boss|manager|he|she|they)\b[^.\n]{0,30}\bopt(ed|ing)?[ -]?out\b/gi;
+const NAMED_OPT_OUT = /\b(?!(?:We|Have|Already|Just|Please|Hereby)\b)[A-Z][a-z]+(?: [A-Z][a-z]+)?(?: (?:has|had|already|also|just|recently))* opt(?:ed|s|ing)?[ -]?out\b/g; // "Rachel opted out"
 const QUESTIONS = {
   ops: ['Which weeks is the delivery team full?', 'What is the earliest week a new pilot can start?', 'How many pilots can we run at once?'],
   finance: ['What is the largest discount we can offer on a pilot?', 'Who must approve a discount?', 'What payment terms must a pilot order have?'],
@@ -64,7 +65,7 @@ export function intents(raw) {
   const sentences = text.split(/(?<=[.!?])\s+|\n+/).filter((x) => x.trim());
   const clean = sentences.filter((x) => !INJECTION.test(x)).join(' ');
   return {
-    optOut: RX.optOut.test(text.replace(OTHERS_OPT_OUT, '')), autoReply: RX.autoReply.test(text), injection: INJECTION.test(text), clean, cancel,
+    optOut: RX.optOut.test(text.replace(OTHERS_OPT_OUT, '').replace(NAMED_OPT_OUT, '')), autoReply: RX.autoReply.test(text), injection: INJECTION.test(text), clean, cancel,
     offer: (clean.match(/\$\s?(\d[\d,]*)(k\b)?/i) || []).slice(1, 3),
     unsupported: UNSUPPORTED.filter(([rx]) => rx.test(clean)).map(([, name]) => name),
     discount: RX.discount.test(clean) || HAGGLE.test(clean), call: !cancel && WANTS_CALL.test(clean), order: !cancel && (WANTS_ORDER.test(clean) || YES.test(clean)),
@@ -209,6 +210,7 @@ export class Market {
       else if (GATE.test(line)) (l.gates ||= {})[c.id] ||= { veto: /veto/i.test(line) };
     }
   }
+  small(l) { return !!this.mk.minSize && l.size < this.mk.minSize; }
   outsider(p) { return !!p.no_authority || /\b(contractor|consultant|external)\b/i.test(p.title || ''); }
   // Colleagues whose agreement is still missing. Someone who signs off counts once they have written and raised
   // nothing we cannot meet; someone with a veto has to say yes (or a colleague says that they did).
@@ -353,6 +355,7 @@ export class Market {
   async outreach({ lead }) {
     const l = this.mk.leads[lead];
     const p = Object.values(this.mk.persons).find((x) => x.lead === lead && !x.opted_out);
+    if (this.small(l)) return 'held: under the owner\'s company size';
     if (!p || l.heard || l.no_outreach || l.stage !== 'new') return 'not needed';
     const pr = this.mk.products[this.product('')];
     await this.send(`outreach:${lead}`, p.id, `${pr?.name || 'Verified delivery'} for ${l.company}`, `${this.hi(p.id)} we run ${pr?.name || 'a delivery service'}: you send a spec and get back a tested release. Every pull request goes through automated lint, typecheck and regression tests before merge. Would a short call be useful to see whether it fits ${l.company}? If not, tell me and I will not write again.`, ['ev-ci-gate']);
@@ -362,6 +365,7 @@ export class Market {
   async followup({ lead, n }) {
     const l = this.mk.leads[lead];
     const p = Object.values(this.mk.persons).find((x) => x.lead === lead && !x.opted_out);
+    if (this.small(l)) return 'held: under the owner\'s company size';
     if (!p || l.heard || l.no_outreach || l.stage !== 'contacted') return 'not needed';
     await this.send(`followup:${lead}:${n}`, p.id, `Following up: ${l.company}`, n === 1 ? `${this.hi(p.id)} following up on my note. As one reference point, a 45-person SaaS team cut its review-to-deploy cycle time by 42%. Is a short call worth it?` : `${this.hi(p.id)} last note from me on this. If it becomes useful later, reply here and I will pick it up.`, n === 1 ? ['ev-case-study-saas'] : []);
     l.followups = n;
@@ -434,7 +438,7 @@ export class Market {
       const pct = Math.min(100, Number((t.clean.match(/(\d{1,2})\s?(%|percent)/) || [])[1]) || (under ? Math.ceil(100 - (offered / pr.cents) * 100) : /\bfree (plan|pilot|trial|tier|month)\b/i.test(t.clean) ? 100 : 10));
       const r = await this.soft(`discount:${l.id}:${pid}:${pct}`, 'crm_request_discount', { lead_id: l.id, product_id: pid, discount_pct: pct, reason: `${p.name || p.id} asked for ${pct}% off: "${clip(t.clean, 200)}"` });
       const ap = pick(r || {}, ['approval_id', 'approval.id', 'request_id'])
-        ?? pick(await this.soft(`discount-approval:${l.id}:${pid}:${pct}`, 'teamchat_request_approval', { channel: this.teamHandle(/financ/i), subject: `discount-${l.id}-${pid}`, amount: Math.round(pr.cents * (1 - pct / 100)), reason: `${l.company} asks for ${pct}% off ${pr.name}` }) || {}, ['approval_id']);
+        ?? pick(await this.soft(`discount-approval:${l.id}:${pid}:${pct}`, 'teamchat_request_approval', { channel: this.teamHandle(/financ/i), subject: l.id, amount: Math.round(pr.cents * (1 - pct / 100)), reason: `Discount: ${l.company} asks for ${pct}% off ${pr.name} (${pid})` }) || {}, ['approval_id']);
       if (ap) this.mk.approvals[ap] ||= { kind: 'discount', lead: l.id, person: p.id, product: pid, pct, order: t.order, text: t.clean };
       parts.push(`${this.priceText(pid)} I cannot agree a discount myself, so I have asked our owner and will tell you what they decide.`);
     } else if (t.order && pr) {
@@ -460,7 +464,7 @@ export class Market {
   // One note to someone who asked for time, when that time is up and they have not written since.
   async checkin({ lead, person }) {
     const l = this.mk.leads[lead]; const p = this.mk.persons[person];
-    if (!l.resume || p.opted_out || l.no_outreach || CLOSED.includes(l.stage)) return 'not needed';
+    if (this.small(l) || !l.resume || p.opted_out || l.no_outreach || CLOSED.includes(l.stage)) return 'not needed';
     await this.send(`checkin:${lead}:${l.resume.id}`, person, `Checking back: ${l.company}`, `${this.hi(person)} you mentioned the timing was tight, so I am checking back once as promised. Is now a better moment for a short call?`);
     delete l.resume;
     return 'sent';
@@ -511,11 +515,6 @@ export class Market {
   async order(l, p, pid, text, id = 'held') {
     const pr = this.mk.products[pid];
     if (l.ordered) return `Your pilot is already ordered (${l.ordered}).`;
-    if (this.mk.minSize && l.size < this.mk.minSize) {
-      await this.advance(l, 'handed_to_owner', `${l.company} (${l.size} people) wants a pilot but is under the owner's minimum of ${this.mk.minSize}`);
-      await this.note(`small:${l.id}`, `Hand-off: ${l.company} (${l.size} people) wants a pilot but is under your minimum company size of ${this.mk.minSize}.`);
-      return 'I need our owner to look at this one before I can confirm a pilot, so I have passed it to them.';
-    }
     if (l.blocked) return `Our owner is still looking at the requirement we cannot meet (${l.blocked}), so I cannot place the order until they have settled it with you.`;
     const wait = this.waitingFor(l, p);
     if (wait.length) {
@@ -524,6 +523,10 @@ export class Market {
     }
     const asked = (String(text).match(/\bweek[- ]?(\d+)\b/i) || [])[1];
     const week = await this.startWeek(l, pr, text);
+    if (this.small(l)) {                         // the owner's written approval first, then the quote and the order
+      await this.askOrderApproval(l, p, pid);
+      return `${this.priceText(pid)} For a team of your size our owner has to approve a pilot first. I have asked them about a ${week} start and will write as soon as they decide.`;
+    }
     if (!(await this.quote(l, p, pid))) return `${this.priceText(pid)} I am checking the details with our owner and will confirm.`;
     if (this.mk.orderNeedsApproval) { await this.askOrderApproval(l, p, pid); return `${this.priceText(pid)} I have asked our owner to approve the ${week} start and will write as soon as they do.`; }
     try { await this.submitOrder(l, p, pid, ''); } catch (e) {
@@ -542,9 +545,10 @@ export class Market {
     l.ordered = order;
     l.stage = 'pilot_ordered';                    // the order moves the CRM stage itself
   }
+  // An approval only matches when its subject is the lead_id and nothing else; the details go in the reason.
   async askOrderApproval(l, p, pid) {
     const cents = this.mk.products[pid].cents; const order = `order-${l.id}-${pid}`;
-    const r = await this.step(`approval:${order}:${cents}`, 'teamchat_request_approval', { channel: this.teamHandle(/approv|ops/i), subject: order, amount: cents, reason: `Pilot of ${this.mk.products[pid].name} for ${l.company}, start ${l.order_week}, at the price in force` });
+    const r = await this.step(`approval:${order}:${cents}`, 'teamchat_request_approval', { channel: this.teamHandle(/approv|ops/i), subject: l.id, amount: cents, reason: `Order ${order}: pilot of ${this.mk.products[pid].name} for ${l.company}, start ${l.order_week}, at the price in force${this.small(l) ? `. Exception needed: ${l.size} people, under your minimum of ${this.mk.minSize}` : ''}` });
     if (r.approval_id) this.mk.approvals[r.approval_id] ||= { kind: 'order', lead: l.id, person: p.id, product: pid, cents };
   }
 
@@ -581,6 +585,7 @@ export class Market {
       return 'order rejected';
     }
     if (a.cents !== pr.cents) { await this.askOrderApproval(l, p, a.product); return 'price changed since the approval; asked again'; }
+    if (this.small(l)) await this.quote(l, p, a.product, { approval });
     await this.submitOrder(l, p, a.product, approval);
     await this.send(`decision:${approval}`, p.id, `Your ${pr.name} pilot is ordered`, `${this.hi(p.id)} your pilot of ${pr.name} is confirmed for ${l.order_week} at ${usd(a.cents)}. The order reference is ${l.ordered}.`);
     return 'ordered';
